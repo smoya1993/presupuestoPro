@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>PresupuestosPro · Comprobaciones de cálculos</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 24px; color: #1f2933; }
+    h1 { font-size: 22px; }
+    #resumen { font-size: 18px; font-weight: 700; padding: 10px 14px; border-radius: 6px; display: inline-block; }
+    #resumen.bien { background: #e8f5ec; color: #1e7b3c; }
+    #resumen.mal { background: #fdecea; color: #b42318; }
+    table { border-collapse: collapse; margin-top: 16px; width: 100%; }
+    td, th { text-align: left; padding: 6px 10px; border-bottom: 1px solid #d3d8de; font-size: 14px; vertical-align: top; }
+    tr.bien td:first-child { color: #1e7b3c; font-weight: 700; }
+    tr.mal { background: #fdecea; }
+    tr.mal td:first-child { color: #b42318; font-weight: 700; }
+    code { font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Comprobaciones de cálculos de PresupuestosPro</h1>
+  <p>Comprueba el archivo de reglas <code>app/js/calculos.js</code>, el mismo que usa el servidor. Todo debe salir en verde.</p>
+  <div id="resumen"></div>
+  <table>
+    <thead><tr><th></th><th>Comprobación</th><th>Obtenido</th><th>Esperado</th></tr></thead>
+    <tbody id="resultados"></tbody>
+  </table>
+
+  <script src="../app/js/calculos.js"></script>
+  <script id="comprobaciones">
+    var C = window.Calculos;
+    var lista = [];
+    function comprobar(nombre, obtenido, esperado) {
+      lista.push({ nombre: nombre, obtenido: obtenido, esperado: esperado,
+        ok: JSON.stringify(obtenido) === JSON.stringify(esperado) });
+    }
+
+    // Presupuesto de referencia: base 2.000,00 € (data-model.md)
+    function ejemplo(cambios) {
+      var p = {
+        cliente: { nombre: 'Estudio Norte SL', tipo: 'empresa', nif: 'B12345678', direccion: '', email: '', telefono: '' },
+        iva: 21, irpfActivo: true, irpfPorcentaje: 15,
+        lineas: [
+          { id: 'l-1', descripcion: 'Diseño de página web', cantidad: 100, precio: 150000 },
+          { id: 'l-2', descripcion: 'Sesión de fotos de producto', cantidad: 100, precio: 50000 }
+        ]
+      };
+      for (var k in cambios) p[k] = cambios[k];
+      return p;
+    }
+    var particular = { nombre: 'Laura Gómez', tipo: 'particular', nif: '', direccion: '', email: '', telefono: '' };
+    var perfilCompleto = { nombre: 'Ana López', nif: '12345678Z', direccion: '', email: '', telefono: '', logo: '', irpfHabitual: 15 };
+
+    // --- Formato y lectura de importes y fechas (T014) ---
+    comprobar('formatearEuros(150000)', C.formatearEuros(150000), '1.500,00 €');
+    comprobar('formatearEuros(-30000)', C.formatearEuros(-30000), '−300,00 €');
+    comprobar('formatearEuros(0)', C.formatearEuros(0), '0,00 €');
+    comprobar('formatearEuros(123456789)', C.formatearEuros(123456789), '1.234.567,89 €');
+    comprobar('formatearCantidad(100)', C.formatearCantidad(100), '1');
+    comprobar('formatearCantidad(250)', C.formatearCantidad(250), '2,5');
+    comprobar('formatearPorcentaje(21)', C.formatearPorcentaje(21), '21 %');
+    comprobar("formatearFecha('2026-12-04')", C.formatearFecha('2026-12-04'), '04/12/2026');
+    comprobar("parsearFecha('04/12/2026')", C.parsearFecha('04/12/2026'), '2026-12-04');
+    comprobar("parsearFecha('31/02/2026') no es válida", C.parsearFecha('31/02/2026'), null);
+    comprobar("sumarDias('2026-12-04', 30)", C.sumarDias('2026-12-04', 30), '2027-01-03');
+    comprobar("parsearImporte('1500,50')", C.parsearImporte('1500,50'), 150050);
+    comprobar("parsearImporte('1500.50')", C.parsearImporte('1500.50'), 150050);
+    comprobar("parsearImporte('1,234') no es válido", C.parsearImporte('1,234'), null);
+    comprobar("parsearImporte('') no es válido", C.parsearImporte(''), null);
+    comprobar("parsearImporte('-5') no es válido", C.parsearImporte('-5'), null);
+    comprobar("parsearCantidad('2,5')", C.parsearCantidad('2,5'), 250);
+    comprobar('validarCliente rechaza empresa sin NIF',
+      C.validarCliente({ nombre: 'X', tipo: 'empresa', nif: '' }).errores.nif,
+      'El NIF/CIF es obligatorio para empresas y autónomos');
+    comprobar('validarCliente acepta particular solo con nombre',
+      C.validarCliente({ nombre: 'Laura Gómez', tipo: 'particular' }).ok, true);
+    comprobar('validarPerfil rechaza irpfHabitual 10', C.validarPerfil({ irpfHabitual: 10 }).ok, false);
+    comprobar('validarPerfil acepta perfil vacío (sin nombre ni NIF)',
+      C.validarPerfil({ nombre: '', nif: '', irpfHabitual: 0, logo: '' }).ok, true);
+    comprobar('validarPerfil rechaza un logo que no es PNG ni JPG',
+      C.validarPerfil({ irpfHabitual: 0, logo: 'data:application/pdf;base64,JVBERi0x' }).errores.logo,
+      'El logo debe ser una imagen PNG o JPG de menos de 500 KB');
+
+    // --- Totales del ejemplo de referencia (T018) ---
+    comprobar('IVA 21, IRPF 15, empresa → 2.120,00 €', C.calcularTotales(ejemplo({})).total, 212000);
+    comprobar('IVA 21, IRPF 7, empresa → 2.280,00 €', C.calcularTotales(ejemplo({ irpfPorcentaje: 7 })).total, 228000);
+    comprobar('IVA 21, particular → 2.420,00 €', C.calcularTotales(ejemplo({ cliente: particular })).total, 242000);
+    comprobar('IVA 10, IRPF 15, empresa → 1.900,00 €', C.calcularTotales(ejemplo({ iva: 10 })).total, 190000);
+    comprobar('IVA 0, IRPF 15, empresa → 1.700,00 €', C.calcularTotales(ejemplo({ iva: 0 })).total, 170000);
+    comprobar('Desglose del ejemplo (base, IVA, retención)',
+      [C.calcularTotales(ejemplo({})).base, C.calcularTotales(ejemplo({})).iva, C.calcularTotales(ejemplo({})).retencion],
+      [200000, 42000, 30000]);
+    var redondeo = C.calcularTotales({ cliente: particular, iva: 21, irpfActivo: false, irpfPorcentaje: 15,
+      lineas: [{ id: 'l', descripcion: 'x', cantidad: 100, precio: 3333 }] });
+    comprobar('Redondeo: base 33,33 € con IVA 21 % → IVA 7,00 €', redondeo.iva, 700);
+    comprobar('Redondeo: total 40,33 €', redondeo.total, 4033);
+    comprobar('Cantidad 2,5 × 1.500,00 € = 3.750,00 €',
+      C.importeLinea({ cantidad: 250, precio: 150000 }), 375000);
+    comprobar("fechaValidez('2026-12-04')", C.fechaValidez('2026-12-04'), '2027-01-03');
+    comprobar('formatearNumero(2026, 2)', C.formatearNumero(2026, 2), '2026-002');
+    comprobar('formatearNumero(2027, 1)', C.formatearNumero(2027, 1), '2027-001');
+    comprobar('formatearNumero(2026, 1000)', C.formatearNumero(2026, 1000), '2026-1000');
+    var lineaBuena = { id: 'l', descripcion: 'Diseño', cantidad: 100, precio: 150000 };
+    function lineaCon(c) { var l = {}; for (var k in lineaBuena) l[k] = lineaBuena[k]; for (var j in c) l[j] = c[j]; return l; }
+    comprobar('validarLinea acepta una línea correcta', C.validarLinea(lineaBuena).ok, true);
+    comprobar('validarLinea acepta precio 0', C.validarLinea(lineaCon({ precio: 0 })).ok, true);
+    comprobar('validarLinea rechaza cantidad 0', C.validarLinea(lineaCon({ cantidad: 0 })).errores.cantidad,
+      'La cantidad debe ser mayor que 0 (hasta 2 decimales)');
+    comprobar('validarLinea rechaza cantidad negativa', C.validarLinea(lineaCon({ cantidad: -100 })).ok, false);
+    comprobar('validarLinea rechaza cantidad vacía', C.validarLinea(lineaCon({ cantidad: C.parsearCantidad('') })).ok, false);
+    comprobar('validarLinea rechaza precio negativo', C.validarLinea(lineaCon({ precio: -1 })).errores.precio,
+      'El precio no puede ser negativo');
+    comprobar('validarLinea rechaza descripción vacía', C.validarLinea(lineaCon({ descripcion: '  ' })).errores.descripcion,
+      'Escribe una descripción');
+
+    // --- Cliente particular (T027) ---
+    var part = C.calcularTotales(ejemplo({ cliente: particular, irpfActivo: true, irpfPorcentaje: 15 }));
+    comprobar('Particular con retención 15 % activada → retención 0', part.retencion, 0);
+    comprobar('Particular con retención 15 % activada → total 2.420,00 €', part.total, 242000);
+    comprobar('Particular → retencionAplicable false', part.retencionAplicable, false);
+    comprobar('El mismo presupuesto con cliente empresa → 2.120,00 €',
+      C.calcularTotales(ejemplo({ irpfActivo: true, irpfPorcentaje: 15 })).total, 212000);
+
+    // --- Bloqueos del PDF (T028) ---
+    comprobar('PDF sin nombre en el perfil',
+      C.motivoBloqueoPdf({ nombre: '', nif: '1' }, ejemplo({})), 'Falta tu nombre en Mi perfil');
+    comprobar('PDF sin NIF en el perfil',
+      C.motivoBloqueoPdf({ nombre: 'Ana', nif: ' ' }, ejemplo({})), 'Falta tu NIF en Mi perfil');
+    comprobar('PDF sin líneas',
+      C.motivoBloqueoPdf(perfilCompleto, ejemplo({ lineas: [] })), 'Añade al menos una línea para poder descargar el presupuesto');
+    comprobar('PDF con todo correcto', C.motivoBloqueoPdf(perfilCompleto, ejemplo({})), null);
+
+    // --- Servicios (T033) ---
+    comprobar('validarServicio acepta un servicio a 0 €', C.validarServicio({ nombre: 'Cortesía', precio: 0 }).ok, true);
+    comprobar('validarServicio rechaza nombre vacío', C.validarServicio({ nombre: '', precio: 100 }).ok, false);
+    comprobar('validarServicio rechaza precio negativo', C.validarServicio({ nombre: 'X', precio: -1 }).ok, false);
+
+    // --- Copia de seguridad (T043) ---
+    function copiaValida() {
+      var p = ejemplo({});
+      p.id = 'p-1'; p.numero = '2026-001'; p.creadoEn = '2026-12-04'; p.fechaEmision = '2026-12-04';
+      return {
+        app: 'PresupuestosPro', version: 1,
+        perfil: perfilCompleto,
+        servicios: [{ id: 's-1', nombre: 'Diseño de página web', precio: 150000 }],
+        clientes: [{ id: 'c-1', nombre: 'Estudio Norte SL', tipo: 'empresa', nif: 'B12345678', direccion: '', email: '', telefono: '' }],
+        presupuestos: [p],
+        contadores: { '2026': 1 }
+      };
+    }
+    function copiaCon(cambio) { var c = copiaValida(); cambio(c); return c; }
+    comprobar('validarCopia acepta una copia válida', C.validarCopia(copiaValida()).ok, true);
+    comprobar('validarCopia acepta el texto JSON de una copia válida', C.validarCopia(JSON.stringify(copiaValida())).ok, true);
+    comprobar('validarCopia rechaza un archivo que no es JSON', C.validarCopia('esto no es JSON').errores.copia,
+      'Este archivo no es una copia de seguridad válida de PresupuestosPro');
+    comprobar('validarCopia rechaza app distinta', C.validarCopia(copiaCon(function (c) { c.app = 'OtraApp'; })).ok, false);
+    comprobar('validarCopia rechaza version distinta de 1', C.validarCopia(copiaCon(function (c) { c.version = 2; })).ok, false);
+    comprobar('validarCopia rechaza servicios que no es lista', C.validarCopia(copiaCon(function (c) { c.servicios = {}; })).ok, false);
+    comprobar('validarCopia rechaza número repetido', C.validarCopia(copiaCon(function (c) {
+      var otro = JSON.parse(JSON.stringify(c.presupuestos[0])); otro.id = 'p-2'; c.presupuestos.push(otro);
+    })).ok, false);
+    comprobar('validarCopia rechaza contador menor que la secuencia más alta', C.validarCopia(copiaCon(function (c) {
+      c.presupuestos[0].numero = '2026-003'; c.contadores = { '2026': 2 };
+    })).ok, false);
+    comprobar('validarCopia rechaza un cliente empresa sin NIF', C.validarCopia(copiaCon(function (c) {
+      c.clientes[0].nif = '';
+    })).ok, false);
+
+    // --- Estado mostrado (spec 002, data-model.md) ---
+    function conEstado(estado, fecha) { return { estado: estado, fechaEmision: fecha }; }
+    comprobar('Estado mostrado: enviado, emitido 01/11, hoy 01/12 (último día de validez)', C.estadoMostrado(conEstado('enviado', '2026-11-01'), '2026-12-01'), 'enviado');
+    comprobar('Estado mostrado: enviado, emitido 01/11, hoy 02/12', C.estadoMostrado(conEstado('enviado', '2026-11-01'), '2026-12-02'), 'caducado');
+    comprobar('Estado mostrado: borrador con la validez vencida', C.estadoMostrado(conEstado('borrador', '2026-11-01'), '2026-12-23'), 'borrador');
+    comprobar('Estado mostrado: aceptado con la validez vencida', C.estadoMostrado(conEstado('aceptado', '2026-11-01'), '2026-12-23'), 'aceptado');
+    comprobar('Estado mostrado: rechazado con la validez vencida', C.estadoMostrado(conEstado('rechazado', '2026-11-01'), '2026-12-23'), 'rechazado');
+    comprobar('Estado mostrado: enviado hoy', C.estadoMostrado(conEstado('enviado', '2026-12-23'), '2026-12-23'), 'enviado');
+    comprobar('Etiqueta del estado caducado', C.ETIQUETAS_ESTADO.caducado, 'Caducado');
+
+    // --- Estado guardado del presupuesto (spec 002) ---
+    comprobar('limpiarPresupuesto sin estado → borrador', C.limpiarPresupuesto(ejemplo({ fechaEmision: '2026-12-04' })).estado, 'borrador');
+    comprobar('limpiarPresupuesto conserva el estado', C.limpiarPresupuesto(ejemplo({ fechaEmision: '2026-12-04', estado: 'aceptado' })).estado, 'aceptado');
+    comprobar('validarPresupuesto acepta el estado enviado', C.validarPresupuesto(ejemplo({ fechaEmision: '2026-12-04', estado: 'enviado' })).ok, true);
+    comprobar('validarPresupuesto rechaza el estado "pagado"', C.validarPresupuesto(ejemplo({ fechaEmision: '2026-12-04', estado: 'pagado' })).ok, false);
+    comprobar('validarPresupuesto rechaza el estado "caducado" (no se guarda)', C.validarPresupuesto(ejemplo({ fechaEmision: '2026-12-04', estado: 'caducado' })).ok, false);
+    comprobar('validarCopia acepta una copia sin estado (anterior a la 002)', C.validarCopia(copiaCon(function (c) {
+      delete c.presupuestos[0].estado;
+    })).ok, true);
+    comprobar('validarCopia acepta una copia con estado', C.validarCopia(copiaCon(function (c) {
+      c.presupuestos[0].estado = 'rechazado';
+    })).ok, true);
+    comprobar('validarCopia rechaza "estado": "caducado"', C.validarCopia(copiaCon(function (c) {
+      c.presupuestos[0].estado = 'caducado';
+    })).ok, false);
+    comprobar('El estado no cambia los totales', C.calcularTotales(ejemplo({ estado: 'aceptado' })).total, C.calcularTotales(ejemplo({})).total);
+
+    // --- Pintar resultados ---
+    if (typeof document !== 'undefined' && document.getElementById('resultados')) {
+      var cuerpo = document.getElementById('resultados');
+      var correctas = 0;
+      lista.forEach(function (r) {
+        if (r.ok) correctas++;
+        var fila = document.createElement('tr');
+        fila.className = r.ok ? 'bien' : 'mal';
+        [r.ok ? '✔' : '✘', r.nombre, JSON.stringify(r.obtenido), JSON.stringify(r.esperado)].forEach(function (t) {
+          var celda = document.createElement('td');
+          celda.textContent = t;
+          fila.appendChild(celda);
+        });
+        cuerpo.appendChild(fila);
+      });
+      var resumen = document.getElementById('resumen');
+      resumen.textContent = correctas + ' de ' + lista.length + ' correctas';
+      resumen.className = correctas === lista.length ? 'bien' : 'mal';
+    }
+  </script>
+</body>
+</html>

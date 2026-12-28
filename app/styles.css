@@ -1,0 +1,461 @@
+/*
+ * PresupuestosPro: sistema visual (specs/002-mejora-presentacion/contracts/sistema-visual.md).
+ * Mobile-first: los estilos base son los de una ventana estrecha y se amplían a 640 y 960 px.
+ * FUENTE ÚNICA de colores, tamaños y espacios: el bloque :root. Ninguna otra regla escribe
+ * valores sueltos. app/js/pdf.js repite los mismos valores en su bloque DISENO: si cambias
+ * uno aquí, cámbialo también allí.
+ */
+
+:root {
+  /* Paleta: lista cerrada de 13 colores */
+  --color-primario: #1F4E79;
+  --color-primario-oscuro: #163A5C;
+  --color-primario-suave: #E8EEF5;
+  --color-texto: #1F2933;
+  --color-texto-suave: #52606D;
+  --color-borde: #D3D8DE;
+  --color-fondo: #F5F7FA;
+  --color-superficie: #FFFFFF;
+  --color-neutro-suave: #E4E7EB;
+  --color-error: #B42318;
+  --color-error-fondo: #FDECEA;
+  --color-exito: #1E6B3A;
+  --color-exito-fondo: #E7F4EC;
+  /* Alias sin valor propio */
+  --color-info: var(--color-primario);
+  --color-info-fondo: var(--color-primario-suave);
+
+  /* Estados del presupuesto: reutilizan la paleta */
+  --estado-borrador-texto: var(--color-texto-suave);
+  --estado-borrador-fondo: transparent;
+  --estado-borrador-borde: 1px dashed var(--color-texto-suave);
+  --estado-enviado-texto: var(--color-primario);
+  --estado-enviado-fondo: var(--color-superficie);
+  --estado-enviado-borde: 1px solid var(--color-primario);
+  --estado-aceptado-texto: var(--color-superficie);
+  --estado-aceptado-fondo: var(--color-exito);
+  --estado-aceptado-borde: 1px solid var(--color-exito);
+  --estado-rechazado-texto: var(--color-error);
+  --estado-rechazado-fondo: var(--color-error-fondo);
+  --estado-rechazado-borde: 3px double var(--color-error);
+  --estado-caducado-texto: var(--color-texto-suave);
+  --estado-caducado-fondo: var(--color-neutro-suave);
+  --estado-caducado-borde: 1px solid var(--color-neutro-suave);
+
+  /* Tipografía */
+  --fuente: "Roboto", system-ui, "Segoe UI", Arial, sans-serif;
+  --fuente-simbolos: "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif;
+  --peso-normal: 400;
+  --peso-destacado: 500;
+  --texto-xs: 13px;
+  --texto-s: 15px;
+  --texto-m: 17px;
+  --texto-l: 20px;
+  --texto-xl: 24px;
+  --texto-xxl: 28px;
+  --interlineado: 1.5;
+
+  /* Espacio */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+
+  /* Bordes, tamaños y sombra */
+  --borde-fino: 1px;
+  --borde-medio: 2px;
+  --borde-grueso: 3px;
+  --borde-aviso: 4px;
+  --radio: 6px;
+  --radio-etiqueta: 999px;
+  --relleno-etiqueta: 2px;
+  --sombra: 0 1px 2px rgba(31, 41, 51, 0.06);
+  --ancho-max: 1040px;
+  --ancho-resumen: 380px;
+  --ancho-campo-formulario: 220px;
+  --ancho-descripcion: 180px;
+  --ancho-numero: 88px;
+  --alto-control: 40px;
+  --alto-control-pequeno: 32px;
+  --logo-vista-ancho: 200px;
+  --logo-vista-alto: 80px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--fuente);
+  font-size: var(--texto-s);
+  font-weight: var(--peso-normal);
+  line-height: var(--interlineado);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+/* Foco de teclado: siempre visible */
+:focus-visible {
+  outline: var(--borde-medio) solid var(--color-primario);
+  outline-offset: var(--borde-medio);
+}
+
+/* ---------------------------------------------------------------------------
+   Cabecera y menú
+   --------------------------------------------------------------------------- */
+.cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-1) var(--espacio-5);
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-superficie);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+.marca {
+  flex-basis: 100%;
+  font-size: var(--texto-m);
+  font-weight: var(--peso-destacado);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.menu { display: flex; flex-wrap: wrap; gap: var(--espacio-1) var(--espacio-2); }
+.menu a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--alto-control);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-radius: var(--radio);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.menu a:hover { background: var(--color-fondo); }
+.menu a[aria-current="page"] {
+  color: var(--color-primario);
+  font-weight: var(--peso-destacado);
+  border-radius: var(--radio) var(--radio) 0 0;
+  box-shadow: inset 0 calc(-1 * var(--borde-grueso)) 0 var(--color-primario);
+}
+
+/* ---------------------------------------------------------------------------
+   Avisos: borde izquierdo y símbolo (decorativo) según el tipo
+   --------------------------------------------------------------------------- */
+.avisos { max-width: var(--ancho-max); margin: var(--espacio-3) auto 0; padding: 0 var(--espacio-3); }
+.aviso {
+  margin: 0 0 var(--espacio-2);
+  padding: var(--espacio-2) var(--espacio-3);
+  border-left: var(--borde-aviso) solid var(--color-info);
+  border-radius: var(--radio);
+  background: var(--color-info-fondo);
+  color: var(--color-texto);
+}
+.aviso::before {
+  content: "ℹ" / "";
+  display: inline-block;
+  min-width: var(--espacio-4);
+  font-family: var(--fuente-simbolos);
+  font-size: var(--texto-m);
+  line-height: 1;
+  font-weight: var(--peso-destacado);
+  color: var(--color-info);
+  margin-right: var(--espacio-2);
+}
+.aviso-error { border-left-color: var(--color-error); background: var(--color-error-fondo); color: var(--color-error); }
+.aviso-error::before { content: "✕" / ""; color: var(--color-error); }
+.aviso-ok { border-left-color: var(--color-exito); background: var(--color-exito-fondo); color: var(--color-exito); }
+.aviso-ok::before { content: "✓" / ""; color: var(--color-exito); }
+
+/* ---------------------------------------------------------------------------
+   Pantalla, títulos y tarjetas
+   --------------------------------------------------------------------------- */
+.pantalla { max-width: var(--ancho-max); margin: 0 auto; padding: var(--espacio-2) var(--espacio-3) var(--espacio-6); }
+h1 {
+  font-size: var(--texto-l);
+  font-weight: var(--peso-destacado);
+  line-height: 1.25;
+  margin: var(--espacio-3) 0 var(--espacio-4);
+}
+h2 {
+  font-size: var(--texto-m);
+  font-weight: var(--peso-destacado);
+  line-height: 1.3;
+  margin: 0 0 var(--espacio-3);
+}
+
+.tarjeta {
+  background: var(--color-superficie);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: var(--espacio-4);
+  margin-bottom: var(--espacio-5);
+}
+
+.barra { display: flex; flex-wrap: wrap; gap: var(--espacio-2); align-items: center; margin-bottom: var(--espacio-4); }
+.barra .separador { flex: 1; }
+/* Utilidades de espacio (sustituyen a los style en línea) */
+.barra-pie { margin: var(--espacio-3) 0 0; }
+.barra-pie-amplia { margin: var(--espacio-4) 0 0; }
+.barra-sin-margen { margin: 0; }
+.campo-separado { margin-top: var(--espacio-3); }
+
+.vacio { color: var(--color-texto-suave); }
+.nota { color: var(--color-texto-suave); font-size: var(--texto-xs); margin: var(--espacio-1) 0 var(--espacio-3); }
+
+/* ---------------------------------------------------------------------------
+   Botones
+   --------------------------------------------------------------------------- */
+button, .boton {
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--alto-control);
+  padding: var(--espacio-2) var(--espacio-4);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  text-decoration: none;
+  cursor: pointer;
+}
+button:hover:not(:disabled), .boton:hover { border-color: var(--color-texto-suave); }
+button.primario, .boton.primario {
+  background: var(--color-primario);
+  border-color: var(--color-primario);
+  color: var(--color-superficie);
+  font-weight: var(--peso-destacado);
+}
+button.primario:hover:not(:disabled), .boton.primario:hover { background: var(--color-primario-oscuro); border-color: var(--color-primario-oscuro); }
+button.peligro { color: var(--color-error); }
+button.peligro:hover:not(:disabled) { border-color: var(--color-error); }
+button.pequeno {
+  min-height: var(--alto-control-pequeno);
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-xs);
+}
+/* Desactivado: sin transparencia, para mantener el contraste (FR-019) */
+button:disabled, button.primario:disabled {
+  background: var(--color-fondo);
+  border-color: var(--color-borde);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+   Formularios
+   --------------------------------------------------------------------------- */
+.formulario {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-4);
+}
+.campo { display: flex; flex-direction: column; gap: var(--espacio-1); min-width: 0; }
+.campo label { font-size: var(--texto-xs); color: var(--color-texto-suave); }
+input[type="text"], input[type="email"], input[type="tel"], select {
+  font: inherit;
+  width: 100%;
+  min-height: var(--alto-control);
+  padding: var(--espacio-2);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  color: var(--color-texto);
+}
+input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, select:focus {
+  outline: var(--borde-medio) solid var(--color-primario);
+  outline-offset: 0;
+  border-color: var(--color-primario);
+}
+input[type="file"] { font: inherit; max-width: 100%; }
+input[type="radio"], input[type="checkbox"] { accent-color: var(--color-primario); width: var(--espacio-4); height: var(--espacio-4); margin: 0; }
+input:disabled, select:disabled {
+  background: var(--color-fondo);
+  border-color: var(--color-borde);
+  color: var(--color-texto-suave);
+  cursor: not-allowed;
+}
+.con-error, input.con-error, select.con-error { border-color: var(--color-error); }
+.error-campo { color: var(--color-error); font-size: var(--texto-xs); }
+.error-campo:empty { display: none; }
+.opciones { display: flex; flex-wrap: wrap; gap: var(--espacio-2) var(--espacio-4); align-items: center; }
+.opciones label {
+  display: inline-flex;
+  gap: var(--espacio-2);
+  align-items: center;
+  min-height: var(--alto-control);
+  color: var(--color-texto);
+  font-size: var(--texto-s);
+}
+.opciones.desactivadas label { color: var(--color-texto-suave); cursor: not-allowed; }
+
+/* ---------------------------------------------------------------------------
+   Tablas (mismo tratamiento que la tabla del PDF)
+   --------------------------------------------------------------------------- */
+.tabla-envoltorio { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: var(--espacio-2) var(--espacio-3);
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+  text-align: left;
+  vertical-align: middle;
+}
+th {
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-destacado);
+  color: var(--color-texto-suave);
+  background: var(--color-fondo);
+  white-space: nowrap;
+}
+.num { text-align: right; white-space: nowrap; }
+td.acciones { white-space: nowrap; text-align: right; }
+td.acciones button + button { margin-left: var(--espacio-2); }
+.tabla-lineas td { vertical-align: top; }
+.tabla-lineas td.descripcion { width: 50%; min-width: var(--ancho-descripcion); }
+.tabla-lineas td:not(.descripcion) input { min-width: var(--ancho-numero); }
+.tabla-lineas td.num { padding-top: var(--espacio-4); }
+
+/* ---------------------------------------------------------------------------
+   Etiquetas de estado (texto + forma, nunca solo color)
+   --------------------------------------------------------------------------- */
+.estado {
+  display: inline-block;
+  padding: var(--relleno-etiqueta) var(--espacio-2);
+  border-radius: var(--radio-etiqueta);
+  font-size: var(--texto-xs);
+  font-weight: var(--peso-destacado);
+  line-height: var(--interlineado);
+  white-space: nowrap;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.estado-borrador { color: var(--estado-borrador-texto); background: var(--estado-borrador-fondo); border: var(--estado-borrador-borde); }
+.estado-enviado { color: var(--estado-enviado-texto); background: var(--estado-enviado-fondo); border: var(--estado-enviado-borde); }
+.estado-aceptado { color: var(--estado-aceptado-texto); background: var(--estado-aceptado-fondo); border: var(--estado-aceptado-borde); }
+.estado-rechazado {
+  color: var(--estado-rechazado-texto);
+  background: var(--estado-rechazado-fondo);
+  border: var(--estado-rechazado-borde);
+  /* El borde doble es más grueso: se compensa el relleno para que todas midan lo mismo */
+  padding: 0 calc(var(--espacio-2) - var(--borde-medio));
+}
+.estado-caducado { color: var(--estado-caducado-texto); background: var(--estado-caducado-fondo); border: var(--estado-caducado-borde); font-style: italic; }
+
+/* ---------------------------------------------------------------------------
+   Presupuesto (edición)
+   --------------------------------------------------------------------------- */
+.cabecera-presupuesto { display: flex; flex-wrap: wrap; gap: var(--espacio-3) var(--espacio-6); align-items: flex-start; }
+.dato-fijo { font-size: var(--texto-s); min-height: var(--alto-control); display: flex; align-items: center; }
+.zona-caducidad:empty { display: none; }
+.zona-caducidad { display: flex; flex-wrap: wrap; gap: var(--espacio-2); align-items: center; margin-top: var(--espacio-3); }
+.nota-caducidad { margin: 0; color: var(--color-texto-suave); font-size: var(--texto-xs); }
+.datos-cliente { margin: var(--espacio-2) 0 0; color: var(--color-texto-suave); font-size: var(--texto-xs); overflow-wrap: anywhere; }
+
+/* Resumen de totales: el total es el importe más destacado (FR-017) */
+.resumen { width: 100%; }
+.resumen table td { border-bottom: none; padding: var(--espacio-1) var(--espacio-3); font-size: var(--texto-s); }
+.resumen .total td {
+  font-size: var(--texto-xl);
+  font-weight: var(--peso-destacado);
+  background: var(--color-primario-suave);
+  border-top: var(--borde-medio) solid var(--color-primario);
+  padding: var(--espacio-2) var(--espacio-3);
+}
+
+/* Catálogo para elegir */
+.lista-catalogo { list-style: none; margin: var(--espacio-2) 0 0; padding: 0; }
+.lista-catalogo li {
+  display: flex;
+  gap: var(--espacio-3);
+  align-items: center;
+  padding: var(--espacio-2) 0;
+  border-bottom: var(--borde-fino) solid var(--color-borde);
+}
+.lista-catalogo li span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+/* Logo */
+.logo-vista {
+  max-width: var(--logo-vista-ancho);
+  max-height: var(--logo-vista-alto);
+  display: block;
+  margin: var(--espacio-2) 0;
+  border: var(--borde-fino) solid var(--color-borde);
+  padding: var(--espacio-1);
+  background: var(--color-superficie);
+}
+
+/* ---------------------------------------------------------------------------
+   Inicio
+   --------------------------------------------------------------------------- */
+.invitacion { display: flex; flex-wrap: wrap; gap: var(--espacio-3); align-items: center; justify-content: space-between; }
+.invitacion p { margin: 0; flex: 1 1 var(--ancho-campo-formulario); }
+
+.contadores {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-4);
+}
+.contador { display: flex; flex-direction: column; align-items: flex-start; gap: var(--espacio-1); min-width: 0; cursor: default; }
+.contador-cifra { font-size: var(--texto-xxl); font-weight: var(--peso-destacado); line-height: 1.2; }
+.total-presupuestos { margin: var(--espacio-4) 0 0; color: var(--color-texto-suave); }
+
+.accesos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-4);
+}
+.acceso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  height: 100%;
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border: var(--borde-fino) solid var(--color-borde);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  color: var(--color-texto);
+  text-decoration: none;
+}
+.acceso:hover { border-color: var(--color-primario); }
+.acceso:active { background: var(--color-primario-suave); }
+.acceso-titulo { font-size: var(--texto-m); font-weight: var(--peso-destacado); }
+.acceso-texto { color: var(--color-texto-suave); overflow-wrap: anywhere; }
+
+/* ---------------------------------------------------------------------------
+   Ventana mediana (≥ 640 px)
+   --------------------------------------------------------------------------- */
+@media (min-width: 640px) {
+  .cabecera { padding: var(--espacio-2) var(--espacio-5); }
+  .marca { flex-basis: auto; }
+  .avisos, .pantalla { padding-left: var(--espacio-5); padding-right: var(--espacio-5); }
+  h1 { font-size: var(--texto-xl); }
+  .tarjeta { padding: var(--espacio-5); }
+  .formulario { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .accesos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contadores { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------------------------------------------------------------------------
+   Ventana ancha (≥ 960 px)
+   --------------------------------------------------------------------------- */
+@media (min-width: 960px) {
+  .accesos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .contadores { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .resumen { margin-left: auto; max-width: var(--ancho-resumen); }
+}
+
+/* Impresión del listado: sin cabecera pegada */
+@media print {
+  .cabecera { position: static; }
+}

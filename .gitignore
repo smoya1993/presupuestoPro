@@ -1,0 +1,16 @@
+# Datos del freelancer: nunca se versionan ni se reparten
+datos/
+
+# Node.js (por si acaso; el proyecto no usa npm)
+node_modules/
+*.log
+.env*
+
+# Paquetes de distribución
+*.zip
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp

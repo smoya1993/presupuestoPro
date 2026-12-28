@@ -1,0 +1,51 @@
+PRESUPUESTOSPRO
+===============
+
+Crea presupuestos con tu marca, con el IVA y la retención de IRPF bien calculados,
+y descárgalos en PDF. Todo se guarda en tu ordenador: sin cuentas, sin contraseñas
+y sin enviar nada a internet.
+
+
+INSTALACIÓN EN 5 PASOS
+----------------------
+
+1. Instala Node.js (solo la primera vez).
+   Entra en https://nodejs.org, descarga la versión LTS (24 o superior) e
+   instálala con las opciones por defecto.
+
+2. Descomprime este archivo .zip en una carpeta de tu ordenador
+   (por ejemplo, en Documentos\PresupuestosPro).
+
+3. Haz doble clic en el lanzador:
+   - Windows: "Iniciar PresupuestosPro.bat"
+   - Mac:     "Iniciar PresupuestosPro.command"
+     (la primera vez, si el Mac no te deja abrirlo: clic derecho sobre el
+     archivo > Abrir > Abrir).
+   Se abrirá una ventana negra y, a los pocos segundos, el navegador con
+   PresupuestosPro en http://localhost:3210
+
+4. No cierres la ventana negra mientras uses PresupuestosPro. Si la cierras,
+   la aplicación deja de funcionar hasta que vuelvas a hacer doble clic en el
+   lanzador. Tus datos no se pierden.
+
+5. Haz copias de seguridad de vez en cuando: Mi perfil > Copia de seguridad >
+   "Descargar copia de seguridad". Guarda el archivo en un sitio seguro
+   (un pendrive o tu nube personal).
+
+
+DÓNDE ESTÁN TUS DATOS
+---------------------
+
+En la carpeta "datos" (archivo presupuestospro.db), que se crea la primera vez
+que arrancas la aplicación. No la borres: ahí están tu perfil, tu catálogo,
+tus clientes y tus presupuestos.
+
+
+CÓMO ACTUALIZAR A UNA VERSIÓN NUEVA
+-----------------------------------
+
+1. Descarga una copia de seguridad (Mi perfil > Copia de seguridad).
+2. Cierra la ventana negra de PresupuestosPro.
+3. Sustituye las carpetas "app" y "servidor" (y los lanzadores) por las de la
+   versión nueva. NO borres la carpeta "datos".
+4. Vuelve a hacer doble clic en el lanzador. Todo seguirá ahí.
