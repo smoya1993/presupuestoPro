@@ -51,6 +51,7 @@ Las mediciones se hicieron el 2026-12-29 en Node 24.24.0 con un prototipo desech
 | Sin logo | 0,1 s (21 KB) | unos 20 s |
 | Logo PNG de 1200 × 1200 px con transparencia, 639 KB (peor que el máximo admitido, 500 KB) | 0,56 s (647 KB) | unos 2 min, unos 130 MB |
 
+- **Ajuste en la implementación**: `MessageChannel` solo no garantiza que el navegador pinte, y el primer avance podía esperar a que acabara el primer PDF. Con la pestaña a la vista, la pausa espera antes a `requestAnimationFrame` (100 ms como máximo); con la pestaña oculta se usa solo `MessageChannel`.
 - **Consecuencia aceptada**: con un logo así, la app puede ir a tirones de medio segundo mientras exporta.
 - **Alternativas descartadas**: *Web Worker*. Evitaría los tirones, pero obliga a cargar pdfmake y las reglas por segunda vez y a adaptar scripts pensados para `window`. Si la prueba de quickstart §6 muestra que no se puede trabajar con normalidad, se reconsidera.
 

@@ -1,0 +1,213 @@
+{
+  "app": "PresupuestosPro",
+  "version": 1,
+  "perfil": {
+    "nombre": "Freelancer de Prueba",
+    "nif": "00000000T",
+    "direccion": "Avenida Ejemplo 1, 00000 Ciudad Ejemplo",
+    "email": "prueba@example.com",
+    "telefono": "",
+    "logo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAoCAYAAACM/rhtAAAAyElEQVT//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////w2Ry80AAAAASUVORK5CYII=",
+    "irpfHabitual": 15
+  },
+  "servicios": [
+    {
+      "id": "s-prueba-1",
+      "nombre": "Diseño de página web",
+      "precio": 150000
+    },
+    {
+      "id": "s-prueba-2",
+      "nombre": "Sesión de fotos de producto",
+      "precio": 50000
+    },
+    {
+      "id": "s-prueba-3",
+      "nombre": "Redacción de textos",
+      "precio": 12050
+    },
+    {
+      "id": "s-prueba-4",
+      "nombre": "Maquetación de catálogo",
+      "precio": 32000
+    },
+    {
+      "id": "s-prueba-5",
+      "nombre": "Ilustración a medida",
+      "precio": 18075
+    },
+    {
+      "id": "s-prueba-6",
+      "nombre": "Hora de consultoría",
+      "precio": 6000
+    },
+    {
+      "id": "s-prueba-7",
+      "nombre": "Diseño de logotipo",
+      "precio": 45000
+    },
+    {
+      "id": "s-prueba-8",
+      "nombre": "Edición de vídeo",
+      "precio": 27500
+    },
+    {
+      "id": "s-prueba-9",
+      "nombre": "Campaña en redes sociales",
+      "precio": 39900
+    },
+    {
+      "id": "s-prueba-10",
+      "nombre": "Revisión de accesibilidad",
+      "precio": 21000
+    }
+  ],
+  "clientes": [
+    {
+      "id": "c-prueba-1",
+      "nombre": "Estudio Ficticio Uno",
+      "tipo": "empresa",
+      "nif": "B00000000",
+      "direccion": "Calle Inventada 1, 00000 Ciudad Ejemplo",
+      "email": "cliente1@example.com",
+      "telefono": ""
+    },
+    {
+      "id": "c-prueba-2",
+      "nombre": "Comercial Inventada Dos",
+      "tipo": "empresa",
+      "nif": "B00000001",
+      "direccion": "Calle Inventada 2, 00000 Ciudad Ejemplo",
+      "email": "cliente2@example.com",
+      "telefono": ""
+    },
+    {
+      "id": "c-prueba-3",
+      "nombre": "Cliente de Prueba Tres",
+      "tipo": "particular",
+      "nif": "",
+      "direccion": "Calle Inventada 3, 00000 Ciudad Ejemplo",
+      "email": "cliente3@example.com",
+      "telefono": ""
+    },
+    {
+      "id": "c-prueba-4",
+      "nombre": "Taller Imaginario Año Nuevo",
+      "tipo": "empresa",
+      "nif": "B00000003",
+      "direccion": "Calle Inventada 4, 00000 Ciudad Ejemplo",
+      "email": "cliente4@example.com",
+      "telefono": ""
+    },
+    {
+      "id": "c-prueba-5",
+      "nombre": "Cliente de Prueba Cinco",
+      "tipo": "particular",
+      "nif": "",
+      "direccion": "Calle Inventada 5, 00000 Ciudad Ejemplo",
+      "email": "cliente5@example.com",
+      "telefono": ""
+    }
+  ],
+  "presupuestos": [
+    {
+      "id": "p-prueba-1",
+      "numero": "2026-001",
+      "creadoEn": "2026-01-07",
+      "fechaEmision": "2026-01-07",
+      "cliente": {
+        "nombre": "Estudio Ficticio Uno",
+        "tipo": "empresa",
+        "nif": "B00000000",
+        "direccion": "Calle Inventada 1, 00000 Ciudad Ejemplo",
+        "email": "cliente1@example.com",
+        "telefono": ""
+      },
+      "iva": 21,
+      "irpfActivo": true,
+      "irpfPorcentaje": 15,
+      "lineas": [
+        {
+          "id": "l-1-1",
+          "descripcion": "Diseño de página web",
+          "cantidad": 100,
+          "precio": 150000
+        },
+        {
+          "id": "l-1-2",
+          "descripcion": "Sesión de fotos de producto",
+          "cantidad": 150,
+          "precio": 50000
+        }
+      ],
+      "estado": "borrador"
+    },
+    {
+      "id": "p-prueba-2",
+      "numero": "2026-002",
+      "creadoEn": "2026-04-30",
+      "fechaEmision": "2026-04-30",
+      "cliente": {
+        "nombre": "Comercial Inventada Dos",
+        "tipo": "empresa",
+        "nif": "B00000001",
+        "direccion": "Calle Inventada 2, 00000 Ciudad Ejemplo",
+        "email": "cliente2@example.com",
+        "telefono": ""
+      },
+      "iva": 21,
+      "irpfActivo": true,
+      "irpfPorcentaje": 15,
+      "lineas": [
+        {
+          "id": "l-2-1",
+          "descripcion": "Sesión de fotos de producto",
+          "cantidad": 100,
+          "precio": 50000
+        },
+        {
+          "id": "l-2-2",
+          "descripcion": "Redacción de textos",
+          "cantidad": 150,
+          "precio": 12050
+        }
+      ],
+      "estado": "enviado"
+    },
+    {
+      "id": "p-prueba-3",
+      "numero": "2026-003",
+      "creadoEn": "2026-08-21",
+      "fechaEmision": "2026-08-21",
+      "cliente": {
+        "nombre": "Cliente de Prueba Tres",
+        "tipo": "particular",
+        "nif": "",
+        "direccion": "Calle Inventada 3, 00000 Ciudad Ejemplo",
+        "email": "cliente3@example.com",
+        "telefono": ""
+      },
+      "iva": 21,
+      "irpfActivo": true,
+      "irpfPorcentaje": 15,
+      "lineas": [
+        {
+          "id": "l-3-1",
+          "descripcion": "Redacción de textos",
+          "cantidad": 100,
+          "precio": 12050
+        },
+        {
+          "id": "l-3-2",
+          "descripcion": "Maquetación de catálogo",
+          "cantidad": 150,
+          "precio": 32000
+        }
+      ],
+      "estado": "aceptado"
+    }
+  ],
+  "contadores": {
+    "2026": 3
+  }
+}

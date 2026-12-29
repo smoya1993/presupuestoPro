@@ -168,6 +168,11 @@ body {
 .aviso-error::before { content: "✕" / ""; color: var(--color-error); }
 .aviso-ok { border-left-color: var(--color-exito); background: var(--color-exito-fondo); color: var(--color-exito); }
 .aviso-ok::before { content: "✓" / ""; color: var(--color-exito); }
+/* Resultado de la exportación, con botón Cerrar. :not([hidden]) para no anular el atributo hidden */
+#aviso-exportacion:not([hidden]) { display: flex; align-items: center; gap: var(--espacio-2); }
+#aviso-exportacion::before { flex: none; margin-right: 0; }
+#aviso-exportacion-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+#aviso-exportacion-cerrar { flex: none; }
 
 /* ---------------------------------------------------------------------------
    Pantalla, títulos y tarjetas

@@ -19,7 +19,7 @@
 </head>
 <body>
   <h1>Comprobaciones de cálculos de PresupuestosPro</h1>
-  <p>Comprueba el archivo de reglas <code>app/js/calculos.js</code>, el mismo que usa el servidor. Todo debe salir en verde.</p>
+  <p>Comprueba el archivo de reglas <code>app/js/calculos.js</code>, el mismo que usa el servidor, y la creación de archivos .zip (<code>app/js/zip.js</code>). Todo debe salir en verde.</p>
   <div id="resumen"></div>
   <table>
     <thead><tr><th></th><th>Comprobación</th><th>Obtenido</th><th>Esperado</th></tr></thead>
@@ -27,6 +27,7 @@
   </table>
 
   <script src="../app/js/calculos.js"></script>
+  <script src="../app/js/zip.js"></script>
   <script id="comprobaciones">
     var C = window.Calculos;
     var lista = [];
@@ -193,8 +194,86 @@
     })).ok, false);
     comprobar('El estado no cambia los totales', C.calcularTotales(ejemplo({ estado: 'aceptado' })).total, C.calcularTotales(ejemplo({})).total);
 
-    // --- Pintar resultados ---
-    if (typeof document !== 'undefined' && document.getElementById('resultados')) {
+    // --- Nombres de los PDF del .zip (spec 003, data-model.md) ---
+    function nombrePdf(numero, cliente) { return C.nombreArchivoPdf({ numero: numero, cliente: { nombre: cliente } }); }
+    var ochentaAes = 'a'.repeat(80);
+    comprobar('Nombre del PDF: conserva tildes', intentar(function () { return nombrePdf('2026-001', 'Estudio García'); }), '2026-001 - Estudio García.pdf');
+    comprobar('Nombre del PDF: "Diseño/Web S.L."', intentar(function () { return nombrePdf('2026-004', 'Diseño/Web S.L.'); }), '2026-004 - Diseño-Web S.L.pdf');
+    comprobar('Nombre del PDF: el cliente "..." queda vacío', intentar(function () { return nombrePdf('2026-001', '...'); }), '2026-001.pdf');
+    comprobar('Nombre del PDF: caracteres no permitidos', intentar(function () { return nombrePdf('2026-005', 'A:B*C?"D"'); }), '2026-005 - A-B-C--D-.pdf');
+    comprobar('Nombre del PDF: se recorta a 80 caracteres', intentar(function () { return nombrePdf('2026-006', 'a'.repeat(100)); }), '2026-006 - ' + ochentaAes + '.pdf');
+    comprobar('Nombre del PDF: sin espacio final tras el recorte', intentar(function () { return nombrePdf('2026-007', 'a'.repeat(79) + ' b'); }), '2026-007 - ' + 'a'.repeat(79) + '.pdf');
+    comprobar('Nombre del PDF: une la tilde descompuesta (NFD → NFC)', intentar(function () { return nombrePdf('2026-008', 'Garci\u0301a'); }), '2026-008 - Garc\u00eda.pdf');
+    comprobar('Nombre del PDF: no parte un emoji en la posición 80', intentar(function () { return nombrePdf('2026-009', 'a'.repeat(79) + '😀b'); }), '2026-009 - ' + 'a'.repeat(79) + '😀.pdf');
+
+    // --- Avisos de la exportación (spec 003, data-model.md) ---
+    comprobar('Aviso final: todos con PDF', intentar(function () { return C.avisoSinPdf([]); }), 'Copia descargada');
+    comprobar('Aviso final: uno sin PDF', intentar(function () { return C.avisoSinPdf(['2026-002']); }),
+      'Copia descargada. Va sin PDF, porque no tiene líneas: 2026-002');
+    comprobar('Aviso final: varios sin PDF', intentar(function () { return C.avisoSinPdf(['2026-002', '2026-005']); }),
+      'Copia descargada. Van sin PDF, porque no tienen líneas: 2026-002, 2026-005');
+    comprobar('Perfil sin nombre', intentar(function () { return C.motivoBloqueoPerfil({ nombre: '', nif: '1' }); }), 'Falta tu nombre en Mi perfil');
+    comprobar('Perfil sin NIF', intentar(function () { return C.motivoBloqueoPerfil({ nombre: 'Ana', nif: ' ' }); }), 'Falta tu NIF en Mi perfil');
+    comprobar('Perfil completo', intentar(function () { return C.motivoBloqueoPerfil(perfilCompleto); }), null);
+    comprobar('Sin perfil', intentar(function () { return C.motivoBloqueoPerfil(null); }), 'Falta tu nombre en Mi perfil');
+
+    // --- Archivo .zip (spec 003, contracts/archivo-zip.md) ---
+    /** Resultado de fn, o el texto del error: así una comprobación que falla no detiene las demás. */
+    function intentar(fn) {
+      try { return fn(); } catch (e) { return 'Error: ' + e.message; }
+    }
+
+    /** Lee el .zip por su directorio central y resume lo que el contrato exige. */
+    function leerZip(bytes) {
+      var v = new DataView(bytes.buffer);
+      var fin = bytes.length - 22;
+      var r = { firmaFinal: v.getUint32(fin, true), entradas: v.getUint16(fin + 10, true), archivos: [] };
+      var pos = v.getUint32(fin + 16, true);
+      for (var i = 0; i < r.entradas; i++) {
+        var largo = v.getUint16(pos + 28, true);
+        var tamano = v.getUint32(pos + 24, true);
+        var local = v.getUint32(pos + 42, true);
+        var inicio = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+        var datos = bytes.slice(inicio, inicio + tamano);
+        r.archivos.push({
+          firmas: [v.getUint32(local, true), v.getUint32(pos, true)],
+          bit11: [(v.getUint16(local + 6, true) & 0x800) !== 0, (v.getUint16(pos + 8, true) & 0x800) !== 0],
+          metodo: [v.getUint16(local + 8, true), v.getUint16(pos + 10, true)],
+          nombre: new TextDecoder().decode(bytes.slice(pos + 46, pos + 46 + largo)),
+          crcCorrecto: v.getUint32(local + 14, true) === Zip.crc32(datos) && v.getUint32(pos + 16, true) === Zip.crc32(datos),
+          contenido: Array.from(datos)
+        });
+        pos += 46 + largo;
+      }
+      r.directorioCompleto = pos === fin;
+      return r;
+    }
+
+    comprobar('Zip.crc32 de "123456789"', intentar(function () { return Zip.crc32(new TextEncoder().encode('123456789')); }), 0xCBF43926);
+
+    /** Leer un Blob es asíncrono: devuelve una promesa que termina cuando el .zip está comprobado. */
+    async function comprobarZip() {
+      function esperado(nombre, contenido) {
+        return { firmas: [0x04034b50, 0x02014b50], bit11: [true, true], metodo: [0, 0], nombre: nombre, crcCorrecto: true, contenido: contenido };
+      }
+      try {
+        var blob = Zip.crear([
+          { nombre: '2026-001 - Estudio García.pdf', datos: new Uint8Array([0, 1, 2, 253, 254, 255]) },
+          { nombre: 'datos.json', datos: new TextEncoder().encode('{}') }
+        ], new Date(2026, 2, 15, 10, 30, 0));
+        comprobar('Zip.crear: tipo del archivo', blob.type, 'application/zip');
+        var zip = leerZip(new Uint8Array(await blob.arrayBuffer()));
+        comprobar('Zip.crear: registro final y número de entradas', [zip.firmaFinal, zip.entradas, zip.directorioCompleto], [0x06054b50, 2, true]);
+        comprobar('Zip.crear: archivo con tildes en el nombre', zip.archivos[0], esperado('2026-001 - Estudio García.pdf', [0, 1, 2, 253, 254, 255]));
+        comprobar('Zip.crear: segundo archivo', zip.archivos[1], esperado('datos.json', [123, 125]));
+      } catch (e) {
+        comprobar('Zip.crear', 'Error: ' + e.message, 'Un .zip que se puede leer');
+      }
+    }
+
+    // --- Pintar resultados (cuando termina la lectura del .zip) ---
+    comprobarZip().then(function () {
+      if (typeof document === 'undefined' || !document.getElementById('resultados')) return;
       var cuerpo = document.getElementById('resultados');
       var correctas = 0;
       lista.forEach(function (r) {
@@ -211,7 +290,7 @@
       var resumen = document.getElementById('resumen');
       resumen.textContent = correctas + ' de ' + lista.length + ' correctas';
       resumen.className = correctas === lista.length ? 'bien' : 'mal';
-    }
+    });
   </script>
 </body>
 </html>

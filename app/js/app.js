@@ -1,6 +1,6 @@
 /*
  * Navegación y pantallas de PresupuestosPro (contracts/pantallas.md).
- * Usa Calculos (reglas), Api (servidor) y Pdf (descarga del PDF).
+ * Usa Calculos (reglas), Api (servidor), Pdf (PDF del presupuesto) y Zip (exportación).
  */
 (function () {
   'use strict';
@@ -12,6 +12,8 @@
   var avisoPendiente = null;  // aviso para mostrar después de navegar
   var temporizadorAviso = null;
   var contadorIds = 0;
+  var exportando = false;     // hay una exportación en marcha: sigue aunque se cambie de pantalla
+  var botonExportar = null;   // el último que se ha pintado en el listado
 
   // ---------------------------------------------------------------------------
   // Utilidades de DOM (sin innerHTML: los textos del usuario nunca se interpretan como HTML)
@@ -234,6 +236,98 @@
     }).catch(fallo);
   }
 
+  function descargarBlob(blob, nombre) {
+    var enlace = el('a', { href: URL.createObjectURL(blob), download: nombre });
+    document.body.append(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 1000);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Exportar todo en un .zip (spec 003). No depende de ninguna pantalla: no usa vigente(t).
+  // ---------------------------------------------------------------------------
+
+  /** null lo oculta. */
+  function mostrarProgreso(mensaje) {
+    var progreso = document.getElementById('progreso-exportacion');
+    progreso.textContent = mensaje || '';
+    progreso.hidden = !mensaje;
+  }
+
+  /** Aviso que solo se quita con Cerrar o al empezar otra exportación (FR-011). null lo oculta. */
+  function mostrarResultado(mensaje) {
+    document.getElementById('aviso-exportacion').hidden = !mensaje;
+    document.getElementById('aviso-exportacion-texto').textContent = mensaje || '';
+  }
+
+  /**
+   * Deja que el navegador pinte el avance y atienda clics antes de cada PDF. En una pestaña que no
+   * se ve no hay nada que pintar y los navegadores ralentizan mucho setTimeout: ahí basta con
+   * MessageChannel. El límite de 100 ms es por si la pestaña se oculta mientras se espera.
+   */
+  function pausa() {
+    return new Promise(function (resolver) {
+      var canal = new MessageChannel();
+      function seguir() { canal.port2.postMessage(null); }
+      canal.port1.onmessage = function () {
+        canal.port1.close();
+        resolver();
+      };
+      if (document.hidden) {
+        seguir();
+        return;
+      }
+      requestAnimationFrame(seguir);
+      setTimeout(seguir, 100);
+    });
+  }
+
+  async function exportarTodo() {
+    if (exportando) return;
+    exportando = true;
+    botonExportar.disabled = true;
+    limpiarAviso();
+    mostrarResultado(null);
+    try {
+      var fecha = new Date();
+      var nombreZip = 'presupuestospro-copia-' + C.hoy() + '.zip';
+      // Una sola lectura: los PDF y el archivo de datos salen de los mismos datos (FR-019).
+      var copia = await Api.archivo('/api/copia');
+      var bytesCopia = new Uint8Array(await copia.blob.arrayBuffer());
+      var datos = JSON.parse(new TextDecoder().decode(bytesCopia));
+
+      var motivo = datos.presupuestos.length === 0 ? M.exportarVacio : C.motivoBloqueoPerfil(datos.perfil);
+      if (motivo) {
+        mostrarAviso(motivo, 'error');
+        return;
+      }
+
+      var conLineas = datos.presupuestos.filter(function (p) { return p.lineas.length > 0; });
+      var sinPdf = datos.presupuestos.filter(function (p) { return p.lineas.length === 0; })
+        .map(function (p) { return p.numero; });
+      var archivos = [];
+      for (var i = 0; i < conLineas.length; i++) {
+        mostrarProgreso('Generando ' + (i + 1) + ' de ' + conLineas.length + '…');
+        await pausa();
+        archivos.push({ nombre: C.nombreArchivoPdf(conLineas[i]), datos: await Pdf.generar(datos.perfil, conLineas[i]) });
+      }
+      archivos.push({ nombre: copia.nombre, datos: bytesCopia });
+      descargarBlob(Zip.crear(archivos, fecha), nombreZip);
+
+      if (sinPdf.length) mostrarResultado(C.avisoSinPdf(sinPdf));
+      else mostrarAviso(C.avisoSinPdf(sinPdf), 'ok');
+    } catch (e) {
+      if (e && e.estado === 0) return; // el aviso de conexión ya lo muestra api.js
+      console.error(e);
+      mostrarAviso(M.exportarFallo, 'error');
+    } finally {
+      mostrarProgreso(null);
+      exportando = false;
+      botonExportar.disabled = false;
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // Inicio (spec 002, contracts/pantallas.md §Inicio)
   // ---------------------------------------------------------------------------
@@ -315,10 +409,11 @@
 
     var zonaNuevo = el('div');
     var botonNuevo = el('button', { className: 'primario', type: 'button', onclick: abrirNuevo }, 'Nuevo presupuesto');
+    botonExportar = el('button', { type: 'button', disabled: exportando, onclick: exportarTodo }, 'Exportar todo (.zip)');
 
     pantalla.append(
       el('h1', null, 'Presupuestos'),
-      el('div', { className: 'barra' }, botonNuevo),
+      el('div', { className: 'barra' }, botonNuevo, botonExportar),
       zonaNuevo,
       tarjeta(presupuestos.length ? tablaPresupuestos() : el('p', { className: 'vacio' }, 'Aún no tienes presupuestos'))
     );
@@ -1044,11 +1139,7 @@
     var selectorCopia = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: restaurar });
     function descargarCopia() {
       Api.archivo('/api/copia').then(function (r) {
-        var enlace = el('a', { href: URL.createObjectURL(r.blob), download: r.nombre });
-        document.body.append(enlace);
-        enlace.click();
-        enlace.remove();
-        setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 1000);
+        descargarBlob(r.blob, r.nombre);
       }).catch(fallo);
     }
     async function restaurar() {
@@ -1112,6 +1203,7 @@
     }
   }
 
+  document.getElementById('aviso-exportacion-cerrar').addEventListener('click', function () { mostrarResultado(null); });
   cargarRoboto();
   window.addEventListener('hashchange', render);
   render();

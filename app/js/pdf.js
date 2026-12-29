@@ -213,8 +213,43 @@
     };
   }
 
+  var LIMITE_GENERAR = 30000; // milisegundos
+
+  /**
+   * Genera el PDF sin descargarlo: promesa con sus bytes (Uint8Array). Usa getStream() porque
+   * getBlob() no avisa de los errores. Con un logo dañado pdfmake puede no responder nunca: de
+   * ahí el límite de tiempo (research.md de la 003, §4).
+   */
+  function generar(perfil, presupuesto) {
+    var temporizador;
+    return new Promise(function (resolver, rechazar) {
+      temporizador = setTimeout(function () {
+        rechazar(new Error('El PDF ' + presupuesto.numero + ' ha tardado demasiado'));
+      }, LIMITE_GENERAR);
+      var trozos = [];
+      var tamano = 0;
+      var documento = window.pdfMake.createPdf(construirDefinicion(perfil, presupuesto)).getStream();
+      documento.on('data', function (trozo) {
+        trozos.push(trozo);
+        tamano += trozo.length;
+      });
+      documento.on('error', rechazar);
+      documento.on('end', function () {
+        var bytes = new Uint8Array(tamano);
+        var pos = 0;
+        trozos.forEach(function (trozo) {
+          bytes.set(trozo, pos);
+          pos += trozo.length;
+        });
+        resolver(bytes);
+      });
+      documento.end();
+    }).finally(function () { clearTimeout(temporizador); });
+  }
+
   window.Pdf = {
     construirDefinicion: construirDefinicion,
+    generar: generar,
     descargar: function (perfil, presupuesto) {
       window.pdfMake.createPdf(construirDefinicion(perfil, presupuesto))
         .download('Presupuesto-' + presupuesto.numero + '.pdf');

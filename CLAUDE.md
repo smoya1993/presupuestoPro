@@ -12,6 +12,8 @@ Programa local para que un freelancer español cree presupuestos con su marca, I
 - **Diseño**: variables de `:root` en `app/styles.css` como fuente única; `pdf.js` repite los mismos valores en un bloque marcado. Mobile-first, contraste AA, estados distinguibles sin color.
 - "Caducado" se deduce, no se guarda. Autoguardado sin botón. Copia de seguridad JSON `version: 1`, restauración todo o nada.
 - Nada sale a internet (ni fuentes ni iconos externos).
+- [003] Para obtener un PDF sin descargarlo se usa `Pdf.generar`: `getBlob`/`getBuffer` de pdfmake no avisan de los errores y un logo dañado los deja sin responder.
+- [003] `#aviso` se borra al cambiar de pantalla; un aviso que deba sobrevivir lleva su propio elemento en `.avisos` (`index.html`) y su estado fuera de las pantallas en `app.js`.
 
 ## Arrancar y probar en local
 - Arrancar: `node servidor/servidor.js` (o doble clic en `Iniciar PresupuestosPro.bat` / `.command`) → http://localhost:3210
@@ -22,7 +24,7 @@ Programa local para que un freelancer español cree presupuestos con su marca, I
 ## Convenciones
 - Todo en español de España: textos, errores de la API, PDF, nombres de variables, funciones y comentarios.
 - Estructura fija: `app/` (pantallas) y `servidor/` (`servidor.js` = HTTP, `basedatos.js` = SQLite). No crear capas ni archivos "por si acaso"; no mover ni renombrar.
-- `'use strict'`; módulos del navegador como IIFE que exponen un global (`Calculos`, `Api`, `Pdf`).
+- `'use strict'`; módulos del navegador como IIFE que exponen un global (`Calculos`, `Api`, `Pdf`, `Zip`).
 - Los mensajes y reglas existentes no cambian salvo que la spec lo pida. Cada regla nueva lleva su caso en `tests/comprobaciones.html`.
 - Flujo Spec Kit: spec → plan → tareas → implementación (`/speckit-*`). Cualquier excepción a la simplicidad se justifica en el plan.
 - Nunca claves ni secretos en el código.

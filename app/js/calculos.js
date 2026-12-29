@@ -47,7 +47,9 @@
     copia: 'Este archivo no es una copia de seguridad válida de PresupuestosPro',
     pdfNombre: 'Falta tu nombre en Mi perfil',
     pdfNif: 'Falta tu NIF en Mi perfil',
-    pdfLineas: 'Añade al menos una línea para poder descargar el presupuesto'
+    pdfLineas: 'Añade al menos una línea para poder descargar el presupuesto',
+    exportarVacio: 'No hay presupuestos que exportar',
+    exportarFallo: 'No se ha podido exportar. Inténtalo de nuevo.'
   };
 
   // ---------------------------------------------------------------------------
@@ -412,14 +414,43 @@
     return resultado(e);
   }
 
-  /** Primer motivo que impide descargar el PDF, o null (data-model.md "Condiciones…"). */
-  function motivoBloqueoPdf(perfil, presupuesto) {
+  /** Dato del perfil que falta para poder generar cualquier PDF, o null. */
+  function motivoBloqueoPerfil(perfil) {
     if (!perfil || !noVacio(perfil.nombre)) return MSG.pdfNombre;
     if (!noVacio(perfil.nif)) return MSG.pdfNif;
+    return null;
+  }
+
+  /** Primer motivo que impide descargar el PDF, o null (data-model.md "Condiciones…"). */
+  function motivoBloqueoPdf(perfil, presupuesto) {
+    var motivoPerfil = motivoBloqueoPerfil(perfil);
+    if (motivoPerfil) return motivoPerfil;
     if (!presupuesto || !Array.isArray(presupuesto.lineas) || presupuesto.lineas.length === 0) {
       return MSG.pdfLineas;
     }
     return null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Exportación en .zip (spec 003, data-model.md)
+  // ---------------------------------------------------------------------------
+
+  /** "2026-001 - Estudio García.pdf": nombre válido en Windows y macOS (FR-006, FR-007). */
+  function nombreArchivoPdf(presupuesto) {
+    var limpio = presupuesto.cliente.nombre.normalize('NFC')
+      .replace(/[/\\:*?"<>|\u0000-\u001f\u007f-\u009f]/g, '-');
+    // Array.from separa por caracteres completos: el recorte no parte un emoji. Los espacios y
+    // puntos finales se quitan después, porque el recorte puede dejar uno al final.
+    var cliente = Array.from(limpio).slice(0, 80).join('').replace(/[\s.]+$/, '');
+    return presupuesto.numero + (cliente ? ' - ' + cliente : '') + '.pdf';
+  }
+
+  /** Aviso final de la exportación, con los números que van sin PDF (FR-011, FR-012). */
+  function avisoSinPdf(numeros) {
+    if (numeros.length === 0) return 'Copia descargada';
+    return 'Copia descargada. ' +
+      (numeros.length === 1 ? 'Va sin PDF, porque no tiene líneas: ' : 'Van sin PDF, porque no tienen líneas: ') +
+      numeros.join(', ');
   }
 
   /**
@@ -520,8 +551,12 @@
     validarServicio: validarServicio,
     validarLinea: validarLinea,
     validarPresupuesto: validarPresupuesto,
+    motivoBloqueoPerfil: motivoBloqueoPerfil,
     motivoBloqueoPdf: motivoBloqueoPdf,
-    validarCopia: validarCopia
+    validarCopia: validarCopia,
+    // exportación
+    nombreArchivoPdf: nombreArchivoPdf,
+    avisoSinPdf: avisoSinPdf
   };
 
   if (typeof module !== 'undefined' && module.exports) {
