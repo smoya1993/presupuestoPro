@@ -30,6 +30,8 @@ Hoy el freelancer descarga los PDF de uno en uno desde el listado y, por separad
 - Q: ¿Qué se hace con los presupuestos sin líneas, que no pueden tener PDF? → A: **Se exporta el resto y se avisa de cuáles van sin PDF.** Sus datos sí van en el archivo de datos.
 - Q: ¿Y si falta el nombre o el NIF en el perfil? → A: **No se exporta y se avisa de qué dato falta**, con el mismo mensaje que al descargar un PDF suelto.
 - Q: ¿Cuál es el ejemplo de control de 3.604,00 €, que no aparece en las specs anteriores? → A: Base 3.400,00 € + IVA 21 % − IRPF 15 % (ver Ejemplo de control).
+- Q: Si el freelancer se va a otra pantalla de la app antes de que termine la exportación, ¿qué pasa? → A: **Sigue en segundo plano** y el .zip se descarga al terminar, esté en la pantalla que esté. El avance se ve en toda la app.
+- Q: ¿Cuánto tiempo se queda visible el aviso que dice qué presupuestos van sin PDF? → A: **Hasta que el freelancer lo cierra**, aunque cambie de pantalla.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -64,9 +66,10 @@ El freelancer recibe un aviso claro cuando no hay nada que exportar, cuando falt
 
 1. **Given** ningún presupuesto, **When** pulsa el botón, **Then** ve "No hay presupuestos que exportar" y no se descarga nada.
 2. **Given** presupuestos y un perfil sin NIF, **When** pulsa el botón, **Then** ve "Falta tu NIF en Mi perfil" y no se descarga nada.
-3. **Given** 3 presupuestos, de los que 2026-002 no tiene líneas, **When** exporta, **Then** el .zip contiene 2 PDF y el archivo de datos, y un aviso indica que 2026-002 va sin PDF porque no tiene líneas.
+3. **Given** 3 presupuestos, de los que 2026-002 no tiene líneas, **When** exporta, **Then** el .zip contiene 2 PDF y el archivo de datos, y un aviso indica que 2026-002 va sin PDF porque no tiene líneas. El aviso sigue ahí al cambiar de pantalla y desaparece al pulsar **Cerrar**.
 4. **Given** 50 presupuestos, **When** exporta, **Then** ve el avance (por ejemplo, "Generando 12 de 50…") y no puede volver a pulsar el botón hasta que termina.
 5. **Given** que la exportación falla a mitad, **When** se produce el fallo, **Then** ve un aviso de error, no se descarga ningún .zip y puede volver a intentarlo.
+6. **Given** una exportación de 50 presupuestos en marcha, **When** se va a Clientes, **Then** sigue viendo el avance, puede trabajar con normalidad y el .zip se descarga completo al terminar.
 
 ---
 
@@ -94,7 +97,9 @@ Si pierde su ordenador, el freelancer descomprime el .zip y restaura el archivo 
 - **Sin presupuestos y con el perfil incompleto**: se avisa solo de que no hay nada que exportar.
 - **Sin presupuestos, pero con servicios o clientes**: no se descarga nada; esos datos se guardan con la copia de Perfil.
 - **Dos exportaciones el mismo día**: ambas tienen el mismo nombre; el navegador decide cómo distinguirlas, como con cualquier descarga.
-- **Salir del listado durante la exportación**: la exportación puede interrumpirse, pero nunca se descarga un .zip incompleto.
+- **Cambiar de pantalla durante la exportación**: la exportación sigue, el avance se ve en todas las pantallas y el .zip se descarga al terminar.
+- **Cerrar o recargar la app durante la exportación**: se cancela y no se descarga nada.
+- **Cambiar datos durante la exportación**: el .zip refleja los datos que había al pulsar el botón, tanto en los PDF como en el archivo de datos.
 - **La app deja de responder**: se muestra el aviso de conexión existente y no se descarga nada.
 
 ## Requirements *(mandatory)*
@@ -119,10 +124,12 @@ Si pierde su ordenador, el freelancer descomprime el .zip y restaura el archivo 
 
 - **FR-009**: Sin presupuestos, el sistema DEBE mostrar "No hay presupuestos que exportar" y no descargar nada. Esta comprobación va antes que la del perfil.
 - **FR-010**: Si en el perfil falta el nombre o el NIF, el sistema DEBE mostrar el mensaje que ya existe para ese caso y no descargar nada.
-- **FR-011**: Si hay presupuestos sin líneas, el sistema DEBE exportar el resto y, al terminar, avisar de los números que van sin PDF y del motivo. Con uno: "Copia descargada. Va sin PDF, porque no tiene líneas: 2026-002". Con varios: "Copia descargada. Van sin PDF, porque no tienen líneas: 2026-002, 2026-005".
-- **FR-012**: Si todos los presupuestos tienen PDF, el sistema DEBE confirmarlo al terminar con "Copia descargada".
-- **FR-013**: Durante la exportación, el sistema DEBE mostrar cuántos PDF lleva y cuántos son en total ("Generando 12 de 50…"), y mantener el botón desactivado hasta que termine o falle.
+- **FR-011**: Si hay presupuestos sin líneas, el sistema DEBE exportar el resto y, al terminar, avisar de los números que van sin PDF y del motivo. Con uno: "Copia descargada. Va sin PDF, porque no tiene líneas: 2026-002". Con varios: "Copia descargada. Van sin PDF, porque no tienen líneas: 2026-002, 2026-005". Este aviso DEBE seguir visible hasta que el freelancer lo cierre con su botón **Cerrar**, aunque cambie de pantalla o aparezcan otros avisos.
+- **FR-012**: Si todos los presupuestos tienen PDF, el sistema DEBE confirmarlo al terminar con "Copia descargada", que desaparece solo como los demás avisos de éxito.
+- **FR-013**: Durante la exportación, el sistema DEBE mostrar cuántos PDF lleva y cuántos son en total ("Generando 12 de 50…"), y mantener el botón desactivado hasta que termine o falle. El avance DEBE verse en todas las pantallas de la app, y el botón DEBE seguir desactivado si el freelancer sale del listado y vuelve.
 - **FR-014**: Si falla cualquier parte de la exportación, el sistema NO DEBE descargar nada, DEBE mostrar un aviso de error y DEBE permitir intentarlo de nuevo.
+- **FR-018**: Si el freelancer cambia de pantalla dentro de la app, la exportación DEBE continuar y el .zip DEBE descargarse al terminar. El aviso final, de éxito o de error, DEBE verse en la pantalla en la que esté.
+- **FR-019**: Los PDF y el archivo de datos DEBEN reflejar los datos que había al pulsar el botón, aunque se cambien mientras se exporta.
 
 **Lo que no cambia**
 
