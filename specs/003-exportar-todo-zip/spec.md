@@ -68,7 +68,7 @@ El freelancer recibe un aviso claro cuando no hay nada que exportar, cuando falt
 2. **Given** presupuestos y un perfil sin NIF, **When** pulsa el botón, **Then** ve "Falta tu NIF en Mi perfil" y no se descarga nada.
 3. **Given** 3 presupuestos, de los que 2026-002 no tiene líneas, **When** exporta, **Then** el .zip contiene 2 PDF y el archivo de datos, y un aviso indica que 2026-002 va sin PDF porque no tiene líneas. El aviso sigue ahí al cambiar de pantalla y desaparece al pulsar **Cerrar**.
 4. **Given** 50 presupuestos, **When** exporta, **Then** ve el avance (por ejemplo, "Generando 12 de 50…") y no puede volver a pulsar el botón hasta que termina.
-5. **Given** que la exportación falla a mitad, **When** se produce el fallo, **Then** ve un aviso de error, no se descarga ningún .zip y puede volver a intentarlo.
+5. **Given** que la exportación falla a mitad, **When** se produce el fallo, **Then** ve "No se ha podido exportar. Inténtalo de nuevo.", no se descarga ningún .zip y puede volver a intentarlo.
 6. **Given** una exportación de 50 presupuestos en marcha, **When** se va a Clientes, **Then** sigue viendo el avance, puede trabajar con normalidad y el .zip se descarga completo al terminar.
 
 ---
@@ -92,6 +92,7 @@ Si pierde su ordenador, el freelancer descomprime el .zip y restaura el archivo 
 
 - **Caracteres conflictivos en el cliente**: "Diseño/Web S.L." en el presupuesto 2026-004 da `2026-004 - Diseño-Web S.L.pdf`; el .zip se abre con normalidad. En el PDF y en los datos, el nombre no cambia.
 - **Nombre de cliente muy largo**: se recorta solo en el nombre del archivo.
+- **Nombre de cliente que queda vacío al limpiarlo**: el cliente "..." en el presupuesto 2026-001 da `2026-001.pdf`.
 - **Mismo cliente en varios presupuestos**: no hay choque, porque el número es único.
 - **Ningún presupuesto tiene líneas**: se descarga el .zip solo con el archivo de datos y el aviso enumera todos los que van sin PDF.
 - **Sin presupuestos y con el perfil incompleto**: se avisa solo de que no hay nada que exportar.
@@ -117,7 +118,7 @@ Si pierde su ordenador, el freelancer descomprime el .zip y restaura el archivo 
 - **FR-004**: El .zip DEBE contener un PDF por cada presupuesto con al menos una línea, sea cual sea su estado, y un único archivo de datos. Nada más.
 - **FR-005**: Cada PDF DEBE tener el mismo contenido, aspecto y cifras que el que la app descarga en ese momento para ese presupuesto.
 - **FR-006**: Cada PDF del .zip DEBE llamarse `número - cliente.pdf`, con el nombre de cliente guardado en el presupuesto. La descarga suelta conserva su nombre actual (`Presupuesto-2026-001.pdf`).
-- **FR-007**: En el nombre del archivo, cada carácter no permitido en Windows o macOS (`/ \ : * ? " < > |` y los de control) DEBE sustituirse por un guion. Se conservan tildes, eñes y demás letras; se quitan los espacios y puntos del final del nombre del cliente, y este se recorta a 80 caracteres.
+- **FR-007**: En el nombre del archivo, cada carácter no permitido en Windows o macOS (`/ \ : * ? " < > |` y los de control) DEBE sustituirse por un guion. Se conservan tildes, eñes y demás letras; se quitan los espacios y puntos del final del nombre del cliente, y este se recorta a 80 caracteres. Si el nombre queda vacío, el PDF se llama solo con el número (`2026-001.pdf`).
 - **FR-008**: El archivo de datos DEBE ser la misma copia de seguridad que descarga Perfil, con el mismo contenido y nombre, y DEBE poder restaurarse con el botón que ya existe allí.
 
 **Avisos y avance**
@@ -127,7 +128,7 @@ Si pierde su ordenador, el freelancer descomprime el .zip y restaura el archivo 
 - **FR-011**: Si hay presupuestos sin líneas, el sistema DEBE exportar el resto y, al terminar, avisar de los números que van sin PDF y del motivo. Con uno: "Copia descargada. Va sin PDF, porque no tiene líneas: 2026-002". Con varios: "Copia descargada. Van sin PDF, porque no tienen líneas: 2026-002, 2026-005". Este aviso DEBE seguir visible hasta que el freelancer lo cierre con su botón **Cerrar**, aunque cambie de pantalla o aparezcan otros avisos.
 - **FR-012**: Si todos los presupuestos tienen PDF, el sistema DEBE confirmarlo al terminar con "Copia descargada", que desaparece solo como los demás avisos de éxito.
 - **FR-013**: Durante la exportación, el sistema DEBE mostrar cuántos PDF lleva y cuántos son en total ("Generando 12 de 50…"), y mantener el botón desactivado hasta que termine o falle. El avance DEBE verse en todas las pantallas de la app, y el botón DEBE seguir desactivado si el freelancer sale del listado y vuelve.
-- **FR-014**: Si falla cualquier parte de la exportación, el sistema NO DEBE descargar nada, DEBE mostrar un aviso de error y DEBE permitir intentarlo de nuevo.
+- **FR-014**: Si falla cualquier parte de la exportación, el sistema NO DEBE descargar nada, DEBE mostrar el aviso de error "No se ha podido exportar. Inténtalo de nuevo." y DEBE permitir intentarlo de nuevo.
 - **FR-018**: Si el freelancer cambia de pantalla dentro de la app, la exportación DEBE continuar y el .zip DEBE descargarse al terminar. El aviso final, de éxito o de error, DEBE verse en la pantalla en la que esté.
 - **FR-019**: Los PDF y el archivo de datos DEBEN reflejar los datos que había al pulsar el botón, aunque se cambien mientras se exporta.
 
