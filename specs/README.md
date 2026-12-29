@@ -5,8 +5,8 @@
 | Nº | Spec | Qué aporta | Estado | Rama |
 |---|---|---|---|---|
 | 001 | [PresupuestosPro v0](001-presupuestospro-v0/spec.md) | Perfil, catálogo, clientes y presupuestos con IVA e IRPF; numeración AAAA-NNN; validez de 30 días; PDF; copia de seguridad; servidor local con SQLite | ✅ Implementada y publicada (55/55 tareas).<br>**Modificada en parte por la 002**: estados, página de entrada, nombres de secciones y aspecto | `main` |
-| 002 | [Mejora de la presentación](002-mejora-presentacion/spec.md) | Página de inicio con resumen, menú común, rediseño visual sobrio y mobile-first de la app y del PDF, estado de cada presupuesto (Borrador, Enviado, Aceptado, Rechazado y Caducado deducido) | 🟡 Implementada y publicada; falta parte de la verificación guiada (25/26 tareas).<br>**Modifica la 001**: estados, página de entrada, nombres de secciones y aspecto.<br>**Ampliada por la 003**: listado y zona de avisos | `main` |
-| 003 | [Exportar todo en un .zip](003-exportar-todo-zip/spec.md) | Botón **Exportar todo (.zip)** en el listado: un PDF por presupuesto y la copia de seguridad en un único archivo, con avance y avisos en toda la app | 🟡 Implementada y fusionada en `main`, sin publicar; falta parte de la verificación guiada (23/24 tareas).<br>**Amplía la 002**: listado y zona de avisos | `main` |
+| 002 | [Mejora de la presentación](002-mejora-presentacion/spec.md) | Página de inicio con resumen, menú común, rediseño visual sobrio y mobile-first de la app y del PDF, estado de cada presupuesto (Borrador, Enviado, Aceptado, Rechazado y Caducado deducido) | ✅ Implementada y publicada (26/26 tareas).<br>**Modifica la 001**: estados, página de entrada, nombres de secciones y aspecto.<br>**Ampliada por la 003**: listado y zona de avisos | `main` |
+| 003 | [Exportar todo en un .zip](003-exportar-todo-zip/spec.md) | Botón **Exportar todo (.zip)** en el listado: un PDF por presupuesto y la copia de seguridad en un único archivo, con avance y avisos en toda la app | ✅ Implementada y publicada (24/24 tareas).<br>**Amplía la 002**: listado y zona de avisos | `main` |
 
 ## Qué cambia una spec de otra
 
@@ -23,10 +23,25 @@ Donde dos specs no coinciden, vale la más reciente. Lo que no aparece aquí sig
 
 La 003 usa la copia de seguridad y el PDF de la 001 y la 002 sin cambiarlos (FR-008 y FR-017).
 
-## Pendiente
+## Versiones publicadas
 
-- **002 · T025**: de la [quickstart.md de la 002](002-mejora-presentacion/quickstart.md) faltan las pruebas con personas (SC-008, 5 personas; SC-009, 3 personas) e imprimir en papel en blanco y negro (§3 y §5).
-- **003 · T022**: abrir el .zip en un Mac y repasar a mano el teclado y la exportación sin internet ([quickstart.md de la 003](003-exportar-todo-zip/quickstart.md), §3 y §7).
+| Versión | Fecha | Specs | Etiqueta | Paquete |
+|---|---|---|---|---|
+| v0 | 28/12/2026 | 001 y 002 | `v0-publicada` | `PresupuestosPro-v0.zip` |
+| v1 | 29/12/2026 | 001, 002 y 003 | `v1-publicada` | `PresupuestosPro-v1.zip` |
+
+Los paquetes no se guardan en git.
+
+## Aceptado sin probar
+
+Las specs se dieron por válidas el 29/12/2026 sin estas comprobaciones:
+
+- **002**: las pruebas con personas (SC-008 y SC-009) y la impresión en papel en blanco y negro.
+- **003**: abrir el .zip en un Mac (SC-006).
+
+## Defectos conocidos
+
+- **002**: a 375 px, al llegar con Tab a **Borrar** en el listado, el botón queda casi entero fuera de la vista. Se publica así por decisión del 29/12/2026.
 
 ## Ideas propuestas, no incluidas en ninguna spec
 

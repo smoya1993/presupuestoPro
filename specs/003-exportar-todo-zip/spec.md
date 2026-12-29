@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Draft
+**Status**: Publicada
 
 **Input**: User description: "Exportar todos mis presupuestos en un .zip: un botón 'Exportar todo (.zip)' en la lista de presupuestos que descarga un único archivo con un PDF por cada presupuesto y un archivo de datos con toda la información, como copia de seguridad y para archivar. Solo lectura; importar, Excel/CSV, copias automáticas y envío por email o a la nube quedan fuera de alcance."
 

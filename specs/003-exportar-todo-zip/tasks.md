@@ -119,8 +119,10 @@ No hay nada que construir: lo resuelve T009 al incluir la copia sin modificar.
 **Purpose**: pasos finales del [plan.md](plan.md), en este orden
 
 - [X] T021 Abrir `tests/comprobaciones.html`: todo en verde
-- [ ] T022 Completar [quickstart.md](quickstart.md): §7 (aspecto, teclado, sin internet y regresión de Perfil) y cualquier paso pendiente de §2 a §6. Al acabar, restaurar `mis-datos.json`
-  - Hecho el 29/12/2026 de forma automatizada, con Chrome y una copia aislada de la app (los datos reales no se han tocado): §1 a §7, salvo lo que sigue. **Pendiente**: §3 en un Mac, y repasar a mano el recorrido con Tab, el foco visible y la exportación con internet desconectado (§7; comprobado solo que no sale ninguna petición fuera del ordenador)
+- [X] T022 Completar [quickstart.md](quickstart.md): §7 (aspecto, teclado, sin internet y regresión de Perfil) y cualquier paso pendiente de §2 a §6. Al acabar, restaurar `mis-datos.json`
+  - Hecho el 29/12/2026 de forma automatizada, con Chrome y una copia aislada de la app (los datos reales no se han tocado): §1 a §7, salvo lo que sigue. **Sin probar, aceptado así el 29/12/2026**: §3 en un Mac (los nombres del .zip van en UTF-8 y se descomprimen bien en Windows)
+  - Completado después, también de forma automatizada, lo que quedaba de §7: a 1280 y 375 px se llega con Tab a **Exportar todo (.zip)** y a **Cerrar**, se pulsan con el teclado (Intro a 1280 px, Espacio a 375 px) y su foco se ve; la exportación funciona con Chrome sin acceso a nada fuera del ordenador
+  - Encontrado de paso, sin corregir (es de la 002, no de la exportación): a 375 px, al llegar con Tab a **Borrar** en el listado, la tabla no se desplaza y el botón queda casi entero fuera de la vista
 - [X] T023 Actualizar en `specs/README.md` el estado de la spec 003, su recuento de tareas y lo que quede pendiente
 - [X] T024 Actualizar `CLAUDE.md` según el paso 4 de "Fase final" de [plan.md](plan.md): solo decisiones transversales ya comprobadas, una línea por decisión con `[003]`. Si ninguna lo cumple, no se toca
 
