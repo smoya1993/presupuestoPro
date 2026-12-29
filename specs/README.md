@@ -36,4 +36,9 @@ Las recogen los planes, pero no se construyen sin spec (principio III):
 - Ejecutable único que no obligue a instalar Node.js.
 - Recordatorio para hacer copia de seguridad.
 - Acceso desde el móvil.
-- Filtrar u ordenar por estado, historial de estados, gráficos, modo oscuro.
+- Filtrar u ordenar por estado, historial de estados, gráficos.
+
+## Fuera de alcance acumulado (la lista de "todavía no")
+- Cuentas de usuario y datos en la nube (decidido en 001)
+- Importar directamente el .zip de la exportación (decidido en 003)
+- Modo oscuro (idea del Módulo 5 — esperando su momento y su spec)
