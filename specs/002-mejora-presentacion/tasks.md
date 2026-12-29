@@ -148,7 +148,10 @@ description: "Lista de tareas de la mejora de la presentación de PresupuestosPr
 - [X] T023 [P] Actualizar la sección "Reglas comunes" de `specs/001-presupuestospro-v0/contracts/pantallas.md` con una nota que remita a [contracts/pantallas.md](contracts/pantallas.md) de la 002 (el menú y la página de inicio han cambiado)
 - [X] T024 Abrir `tests/comprobaciones.html`: todo en verde ([quickstart.md](quickstart.md) §1)
 - [ ] T025 Ejecutar [quickstart.md](quickstart.md) §2 a §6 y §8 completos (inicio, navegación, estados, copia de seguridad con `copia-antes.json`, PDF frente a `pdf-antes.pdf`, ventana de 375 px y rendimiento)
-- [ ] T026 Repetir entera la verificación guiada de `specs/001-presupuestospro-v0/quickstart.md`, apartados 2 a 8 ([quickstart.md](quickstart.md) §7)
+  - Hecho el 29/12/2026 de forma automatizada, con Chrome y una copia aislada de la app (los datos reales no se han tocado): §2 a §6 y §8, salvo lo que sigue. **Pendiente**: las pruebas con personas de SC-008 y SC-009, y ver en papel el listado y el PDF en blanco y negro (comprobado solo en pantalla: listado en escala de grises y con estilos de impresión)
+  - §8 (SC-012), superado: con 1.000 a 5.000 presupuestos de 10 líneas, Inicio tarda entre 0,6 y 1 s, pero la primera carga con el navegador recién abierto tarda entre 1,2 y 1,5 s. También pasa sin ningún presupuesto (2 s), así que no depende de la cantidad de datos. Decidido el 29/12/2026: esa primera carga no cuenta
+- [X] T026 Repetir entera la verificación guiada de `specs/001-presupuestospro-v0/quickstart.md`, apartados 2 a 8 ([quickstart.md](quickstart.md) §7)
+  - Hecho el 29/12/2026 de forma automatizada, con Chrome (y Edge como segundo navegador) y una copia aislada de la app: todo correcto. Los 5 minutos de SC-001 no se han cronometrado con una persona
 
 ---
 

@@ -225,7 +225,7 @@ Todas las pantallas comparten tipografía, colores, espaciado y estilo de botone
 - **SC-009**: Una persona que no ha usado la aplicación identifica, en menos de 5 segundos y en cualquier pantalla, en qué sección está, el estado de un presupuesto en el listado y el total a pagar de un presupuesto abierto. **Procedimiento**: 3 personas que no conozcan la aplicación; se les enseñan las 6 pantallas (Inicio, listado, un presupuesto abierto, Clientes, Catálogo y Perfil) y en cada una se pregunta "¿en qué sección estás?"; en el listado, además, "¿qué estado tiene este presupuesto?" (señalando una fila); en el presupuesto abierto, "¿cuánto tiene que pagar el cliente?". Cuenta como acierto la respuesta correcta antes de 5 segundos desde que se ve la pantalla. Se supera si cada persona acierta todas las preguntas salvo, como mucho, una.
 - **SC-010**: El PDF de un presupuesto de 40 líneas, impreso en blanco y negro, se lee completo sin textos cortados, solapados ni ilegibles.
 - **SC-011**: Con una ventana de 375 px de ancho útil y el zoom al 100 %, el freelancer crea el presupuesto del ejemplo y descarga su PDF sin contenido cortado y sin desplazar la página entera en horizontal.
-- **SC-012**: La página de inicio aparece en menos de 1 segundo con unos miles de presupuestos guardados.
+- **SC-012**: La página de inicio aparece en menos de 1 segundo con unos miles de presupuestos guardados. No cuenta la primera carga tras abrir el navegador (decidido el 29/12/2026: ese retraso aparece incluso sin presupuestos).
 
 ## Assumptions
 

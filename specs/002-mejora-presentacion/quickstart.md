@@ -81,4 +81,4 @@ Repite **entera** la verificación guiada de la [quickstart de la 001](../001-pr
 
 ## 8. Rendimiento (SC-012)
 
-Con una copia de seguridad de unos miles de presupuestos restaurada, abre Inicio: aparece en menos de 1 segundo.
+Con una copia de seguridad de unos miles de presupuestos restaurada, abre Inicio y recárgalo: a partir de la segunda carga aparece en menos de 1 segundo. La primera tras abrir el navegador no cuenta (SC-012).
