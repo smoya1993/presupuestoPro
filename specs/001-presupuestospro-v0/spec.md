@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-04
 
-**Status**: Draft
+**Status**: Publicada
 
 **Input**: User description: "Especificación: PresupuestosPro v0. Herramienta para que un freelancer español cree presupuestos profesionales con su marca y los descargue en PDF (perfil, catálogo, presupuestos con IVA e IRPF, numeración AAAA-NNN, validez 30 días, PDF, datos guardados en el ordenador del freelancer)."
 
