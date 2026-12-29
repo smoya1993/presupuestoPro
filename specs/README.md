@@ -6,7 +6,7 @@
 |---|---|---|---|---|
 | 001 | [PresupuestosPro v0](001-presupuestospro-v0/spec.md) | Perfil, catálogo, clientes y presupuestos con IVA e IRPF; numeración AAAA-NNN; validez de 30 días; PDF; copia de seguridad; servidor local con SQLite | ✅ Implementada y publicada (55/55 tareas).<br>**Modificada en parte por la 002**: estados, página de entrada, nombres de secciones y aspecto | `main` |
 | 002 | [Mejora de la presentación](002-mejora-presentacion/spec.md) | Página de inicio con resumen, menú común, rediseño visual sobrio y mobile-first de la app y del PDF, estado de cada presupuesto (Borrador, Enviado, Aceptado, Rechazado y Caducado deducido) | 🟡 Implementada y publicada; falta la verificación guiada (24/26 tareas).<br>**Modifica la 001**: estados, página de entrada, nombres de secciones y aspecto.<br>**Ampliada por la 003**: listado y zona de avisos | `main` |
-| 003 | [Exportar todo en un .zip](003-exportar-todo-zip/spec.md) | Botón **Exportar todo (.zip)** en el listado: un PDF por presupuesto y la copia de seguridad en un único archivo, con avance y avisos en toda la app | 🟡 Implementada, sin fusionar ni publicar; falta parte de la verificación guiada (23/24 tareas).<br>**Amplía la 002**: listado y zona de avisos | `003-exportar-todo-zip` |
+| 003 | [Exportar todo en un .zip](003-exportar-todo-zip/spec.md) | Botón **Exportar todo (.zip)** en el listado: un PDF por presupuesto y la copia de seguridad en un único archivo, con avance y avisos en toda la app | 🟡 Implementada y fusionada en `main`, sin publicar; falta parte de la verificación guiada (23/24 tareas).<br>**Amplía la 002**: listado y zona de avisos | `003-exportar-todo-zip` |
 
 ## Qué cambia una spec de otra
 
