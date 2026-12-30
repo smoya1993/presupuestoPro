@@ -27,8 +27,8 @@ description: "Lista de tareas del rediseño Membrete"
 
 **Purpose**: proteger los datos reales y guardar la v1 para poder comparar
 
-- [ ] T001 Hacer lo indicado en [quickstart.md](quickstart.md) §0 con la v1: copia de los datos reales, `copia-v1.json`, `pdf-v1.pdf` y capturas de las 6 pantallas. Todo **fuera del repositorio**
-- [ ] T002 Abrir `tests/comprobaciones.html` y confirmar que todo está en verde. Con la v1, exportar los presupuestos de `specs/003-exportar-todo-zip/datos-prueba/copia-200.json` y anotar cuánto tarda, para compararlo en T036
+- [X] T001 Hacer lo indicado en [quickstart.md](quickstart.md) §0 con la v1: copia de los datos reales, `copia-v1.json`, `pdf-v1.pdf` y capturas de las 6 pantallas. Todo **fuera del repositorio**
+- [X] T002 Abrir `tests/comprobaciones.html` y confirmar que todo está en verde. Con la v1, exportar los presupuestos de `specs/003-exportar-todo-zip/datos-prueba/copia-200.json` y anotar cuánto tarda, para compararlo en T036. **Resultado (30/12/2026): 98 de 98 en verde; 51,6 s**
 
 **Checkpoint**: sin T001 no se puede empezar; SC-007 y SC-008 dependen de esos archivos
 
@@ -38,14 +38,14 @@ description: "Lista de tareas del rediseño Membrete"
 
 **Purpose**: tipografías, valores de diseño y piezas comunes que usan todas las historias
 
-- [ ] T003 Descargar los tres `.ttf` de los orígenes de [research.md](research.md) §2 en una carpeta temporal, comprobar su SHA-256 y crear `app/vendor/fuentes.js`, que los añade en base64 a la variable global `vfs`. Si una huella no coincide, parar y avisar. Los `.ttf` y el script que los convierte no se guardan en el proyecto
-- [ ] T004 [P] Copiar el `OFL.txt` de cada proyecto, sin modificar, en `app/vendor/OFL-Newsreader.txt` y `app/vendor/OFL-InstrumentSans.txt`
-- [ ] T005 Añadir a `app/vendor/LEEME.md` las dos tipografías: origen, licencia, archivos incluidos y huellas de los `.ttf` y de `fuentes.js` (depende de T003 y T004)
-- [ ] T006 [P] En `app/index.html`: cargar `vendor/fuentes.js` justo después de `vendor/vfs_fonts.js`
-- [ ] T007 En `app/js/app.js`: cambiar `cargarRoboto()` por `cargarFuentes()`, que registra Roboto (400 y 500), Newsreader (400) e Instrument Sans (400 y 500), y actualizar su comentario (depende de T003 y T006)
-- [ ] T008 [P] En `app/styles.css`: sustituir el bloque `:root` por las variables de [contracts/sistema-visual.md](contracts/sistema-visual.md) §Variables y reescribir la base común con ellas: página, h1 y h2, hoja y bloques, cabecera de pantalla, botones, acciones de fila, campos, desplegables, opciones, casilla, botón de archivo, tablas, avisos, foco y desactivados. No debe quedar ninguna variable antigua ni ningún valor suelto
-- [ ] T009 En `app/js/app.js`: sustituir `tarjeta()` por `hoja()` y `bloque()`, y añadir `cabeceraPantalla(titulo, botones)`, con el título antes que los botones ([contracts/pantallas.md](contracts/pantallas.md) §Estructura). Adaptar las llamadas de las 6 pantallas para que sigan funcionando; cada historia termina después la suya. Cambiar las clases de los botones de fila a `accion` y `accion borrar` (depende de T007)
-- [ ] T010 Abrir las 6 pantallas de `app/index.html` (con el servidor en marcha) y comprobar que cargan sin errores en la consola, con las tipografías nuevas, y que los avisos (incluidos el avance y el aviso con **Cerrar** de la 003) se ven con el aspecto nuevo
+- [X] T003 Descargar los tres `.ttf` de los orígenes de [research.md](research.md) §2 en una carpeta temporal, comprobar su SHA-256 y crear `app/vendor/fuentes.js`, que los añade en base64 a la variable global `vfs`. Si una huella no coincide, parar y avisar. Los `.ttf` y el script que los convierte no se guardan en el proyecto
+- [X] T004 [P] Copiar el `OFL.txt` de cada proyecto, sin modificar, en `app/vendor/OFL-Newsreader.txt` y `app/vendor/OFL-InstrumentSans.txt`
+- [X] T005 Añadir a `app/vendor/LEEME.md` las dos tipografías: origen, licencia, archivos incluidos y huellas de los `.ttf` y de `fuentes.js` (depende de T003 y T004)
+- [X] T006 [P] En `app/index.html`: cargar `vendor/fuentes.js` justo después de `vendor/vfs_fonts.js`
+- [X] T007 En `app/js/app.js`: cambiar `cargarRoboto()` por `cargarFuentes()`, que registra Roboto (400 y 500), Newsreader (400) e Instrument Sans (400 y 500), y actualizar su comentario (depende de T003 y T006)
+- [X] T008 [P] En `app/styles.css`: sustituir el bloque `:root` por las variables de [contracts/sistema-visual.md](contracts/sistema-visual.md) §Variables y reescribir la base común con ellas: página, h1 y h2, hoja y bloques, cabecera de pantalla, botones, acciones de fila, campos, desplegables, opciones, casilla, botón de archivo, tablas, avisos, foco y desactivados. No debe quedar ninguna variable antigua ni ningún valor suelto
+- [X] T009 En `app/js/app.js`: sustituir `tarjeta()` por `hoja()` y `bloque()`, y añadir `cabeceraPantalla(titulo, botones)`, con el título antes que los botones ([contracts/pantallas.md](contracts/pantallas.md) §Estructura). Adaptar las llamadas de las 6 pantallas para que sigan funcionando; cada historia termina después la suya. Cambiar las clases de los botones de fila a `accion` y `accion borrar` (depende de T007)
+- [X] T010 Abrir las 6 pantallas de `app/index.html` (con el servidor en marcha) y comprobar que cargan sin errores en la consola, con las tipografías nuevas, y que los avisos (incluidos el avance y el aviso con **Cerrar** de la 003) se ven con el aspecto nuevo
 
 **Checkpoint**: base lista. US4 puede avanzar en paralelo con las demás
 
@@ -57,9 +57,9 @@ description: "Lista de tareas del rediseño Membrete"
 
 **Independent Test**: [quickstart.md](quickstart.md) §2, filas de Inicio, con presupuestos en los cinco estados y con una instalación sin datos
 
-- [ ] T011 [US1] En `pantallaInicio` de `app/js/app.js`: una hoja con la invitación (si procede), "Tus presupuestos" y el índice de accesos como bloques. Se mantienen la carga todo o nada y las cuatro filas sin recuento si falla un dato
-- [ ] T012 [US1] En `app/styles.css`: contadores (2, 3 y 5 columnas según el ancho; solo la cifra de Enviado en `--acento`), índice con toda la fila pulsable e invitación (depende de T011)
-- [ ] T013 [US1] Verificar en la app las filas de Inicio de [quickstart.md](quickstart.md) §2, también a 375 px y con una cifra de 5 dígitos
+- [X] T011 [US1] En `pantallaInicio` de `app/js/app.js`: una hoja con la invitación (si procede), "Tus presupuestos" y el índice de accesos como bloques. Se mantienen la carga todo o nada y las cuatro filas sin recuento si falla un dato
+- [X] T012 [US1] En `app/styles.css`: contadores (2, 3 y 5 columnas según el ancho; solo la cifra de Enviado en `--acento`), índice con toda la fila pulsable e invitación (depende de T011)
+- [X] T013 [US1] Verificar en la app las filas de Inicio de [quickstart.md](quickstart.md) §2, también a 375 px y con una cifra de 5 dígitos
 
 **Checkpoint**: Inicio completo
 

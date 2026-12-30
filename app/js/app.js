@@ -101,10 +101,24 @@
     return n + ' ' + (n === 1 ? singular : plural);
   }
 
-  function tarjeta() {
-    var t = el('section', { className: 'tarjeta' });
-    for (var i = 0; i < arguments.length; i++) anadir(t, arguments[i]);
-    return t;
+  /** Título de la pantalla y, si los hay, sus botones. */
+  function cabeceraPantalla(titulo, botones) {
+    return el('div', { className: 'cabecera-pantalla' }, el('h1', null, titulo),
+      botones && el('div', { className: 'barra' }, botones));
+  }
+
+  /** Hoja blanca. Si tiene varias partes, cada una es un bloque() y las separa una línea fina. */
+  function hoja() {
+    return el.apply(null, ['div', { className: 'hoja' }].concat(Array.prototype.slice.call(arguments)));
+  }
+
+  function bloque() {
+    return el.apply(null, ['section', { className: 'bloque' }].concat(Array.prototype.slice.call(arguments)));
+  }
+
+  /** Formulario que se abre dentro de un bloque, sin hoja propia. */
+  function anexo() {
+    return el.apply(null, ['div', { className: 'anexo' }].concat(Array.prototype.slice.call(arguments)));
   }
 
   // ---------------------------------------------------------------------------
@@ -334,7 +348,7 @@
 
   async function pantallaInicio(t) {
     // Mientras llegan los datos solo se ve el título: nunca cifras provisionales.
-    pantalla.append(el('h1', null, 'Inicio'));
+    pantalla.append(cabeceraPantalla('Inicio'));
     var datos = null;
     try {
       var r = await Promise.all([
@@ -349,7 +363,7 @@
 
     // Todo o nada: si falla cualquier dato, no se muestra ninguna cifra, solo los accesos.
     if (!datos) {
-      pantalla.append(accesos(null));
+      pantalla.append(hoja(accesos(null)));
       return;
     }
 
@@ -364,34 +378,34 @@
     var perfilIncompleto = !(perfil.nombre || '').trim() || !(perfil.nif || '').trim();
     var invitacion = null;
     if (perfilIncompleto) {
-      invitacion = tarjeta(el('div', { className: 'invitacion' },
+      invitacion = bloque(el('div', { className: 'invitacion' },
         el('p', null, 'Empieza completando tu perfil: tu nombre y tu NIF aparecen en cada presupuesto.'),
         el('a', { className: 'boton primario', href: '#perfil' }, 'Completar perfil')));
     } else if (datos.clientes.length === 0) {
-      invitacion = tarjeta(el('div', { className: 'invitacion' },
+      invitacion = bloque(el('div', { className: 'invitacion' },
         el('p', null, 'Da de alta a tu primer cliente para crear presupuestos.'),
         el('a', { className: 'boton primario', href: '#clientes' }, 'Ir a Clientes')));
     }
 
-    anadir(pantalla, [
+    pantalla.append(hoja(
       invitacion,
-      tarjeta(
+      bloque(
         el('h2', null, 'Tus presupuestos'),
         el('ul', { className: 'contadores' }, orden.map(function (estado) {
-          return el('li', { className: 'contador' },
+          return el('li', { className: 'contador contador-' + estado },
             el('span', { className: 'contador-cifra' }, String(recuento[estado])),
             etiquetaEstado(estado));
         })),
         el('p', { className: 'total-presupuestos' }, 'Total: ' + cuenta(total, 'presupuesto', 'presupuestos'))),
-      accesos({ presupuestos: total, clientes: datos.clientes.length, servicios: datos.servicios.length })]);
+      bloque(accesos({ presupuestos: total, clientes: datos.clientes.length, servicios: datos.servicios.length }))));
 
     function accesos(n) {
       function acceso(href, titulo, textoAcceso) {
-        return el('li', null, el('a', { className: 'acceso', href: href },
-          el('span', { className: 'acceso-titulo' }, titulo),
-          textoAcceso ? el('span', { className: 'acceso-texto' }, textoAcceso) : null));
+        return el('li', null, el('a', { href: href },
+          el('span', { className: 'indice-titulo' }, titulo),
+          textoAcceso ? el('span', { className: 'indice-texto' }, textoAcceso) : null));
       }
-      return el('ul', { className: 'accesos', 'aria-label': 'Secciones' },
+      return el('ul', { className: 'indice', 'aria-label': 'Secciones' },
         acceso('#presupuestos', 'Presupuestos', n && cuenta(n.presupuestos, 'presupuesto', 'presupuestos')),
         acceso('#clientes', 'Clientes', n && cuenta(n.clientes, 'cliente', 'clientes')),
         acceso('#servicios', 'Catálogo', n && cuenta(n.servicios, 'servicio', 'servicios')),
@@ -412,10 +426,9 @@
     botonExportar = el('button', { type: 'button', disabled: exportando, onclick: exportarTodo }, 'Exportar todo (.zip)');
 
     pantalla.append(
-      el('h1', null, 'Presupuestos'),
-      el('div', { className: 'barra' }, botonNuevo, botonExportar),
+      cabeceraPantalla('Presupuestos', [botonNuevo, botonExportar]),
       zonaNuevo,
-      tarjeta(presupuestos.length ? tablaPresupuestos() : el('p', { className: 'vacio' }, 'Aún no tienes presupuestos'))
+      hoja(presupuestos.length ? tablaPresupuestos() : el('p', { className: 'vacio' }, 'Aún no tienes presupuestos'))
     );
 
     async function abrirNuevo() {
@@ -423,7 +436,7 @@
       try { clientes = await Api.get('/api/clientes'); } catch (e) { fallo(e); return; }
       if (!vigente(t)) return;
       if (clientes.length === 0) {
-        zonaNuevo.replaceChildren(tarjeta(
+        zonaNuevo.replaceChildren(hoja(
           el('p', null, 'Primero da de alta a un cliente'),
           el('button', { className: 'primario', type: 'button', onclick: function () { location.hash = '#clientes'; } }, 'Ir a Clientes')
         ));
@@ -449,7 +462,7 @@
       el('div', { className: 'barra barra-pie' },
         crear,
         el('button', { type: 'button', onclick: function () { zonaNuevo.replaceChildren(); } }, 'Cancelar')));
-      zonaNuevo.replaceChildren(tarjeta(formulario));
+      zonaNuevo.replaceChildren(hoja(formulario));
       select.focus();
     }
 
@@ -459,15 +472,15 @@
       presupuestos.forEach(function (p) {
         var totales = C.calcularTotales(p);
         cuerpo.append(el('tr', null,
-          el('td', null, p.numero),
-          el('td', null, p.cliente.nombre),
+          el('td', { className: 'fijo' }, p.numero),
+          el('td', { className: 'nombre' }, p.cliente.nombre),
           el('td', null, etiquetaEstado(C.estadoMostrado(p, hoy))),
-          el('td', null, C.formatearFecha(p.fechaEmision)),
+          el('td', { className: 'fijo' }, C.formatearFecha(p.fechaEmision)),
           el('td', { className: 'num' }, C.formatearEuros(totales.total)),
           el('td', { className: 'acciones' },
-            el('button', { type: 'button', className: 'pequeno', onclick: function () { location.hash = '#presupuesto/' + encodeURIComponent(p.id); } }, 'Abrir'),
-            el('button', { type: 'button', className: 'pequeno', onclick: function () { descargarPdf(p); } }, 'Descargar PDF'),
-            el('button', { type: 'button', className: 'pequeno peligro', onclick: function () { borrar(p); } }, 'Borrar'))
+            el('button', { type: 'button', className: 'accion', onclick: function () { location.hash = '#presupuesto/' + encodeURIComponent(p.id); } }, 'Abrir'),
+            el('button', { type: 'button', className: 'accion', onclick: function () { descargarPdf(p); } }, 'Descargar PDF'),
+            el('button', { type: 'button', className: 'accion borrar', onclick: function () { borrar(p); } }, 'Borrar'))
         ));
       });
       return el('div', { className: 'tabla-envoltorio' }, el('table', null,
@@ -582,7 +595,7 @@
     }, C.ESTADOS.map(function (e) { return opcion(e, C.ETIQUETAS_ESTADO[e]); }));
     selectEstado.value = p.estado;
     pintarCaducidad();
-    var zonaCabecera = tarjeta(el('div', { className: 'cabecera-presupuesto' },
+    var zonaCabecera = bloque(el('div', { className: 'cabecera-presupuesto' },
       el('div', { className: 'campo' }, el('label', null, 'Número'), el('div', { className: 'dato-fijo' }, p.numero)),
       campo('Fecha de emisión', inputFecha),
       el('div', { className: 'campo' }, el('label', null, 'Válido hasta'), validez),
@@ -619,7 +632,7 @@
       guardar();
     }
     pintarCliente();
-    var zonaCliente = tarjeta(el('h2', null, 'Cliente'), campo('Cliente del presupuesto', selectCliente), datosCliente);
+    var zonaCliente = bloque(el('h2', null, 'Cliente'), campo('Cliente del presupuesto', selectCliente), datosCliente);
 
     // --- Líneas ---
     var cuerpoLineas = el('tbody');
@@ -664,7 +677,7 @@
         onchange: function () { if (leerPrecio(precio.value).valor !== null) guardar(); }
       });
       var borrar = el('button', {
-        type: 'button', className: 'pequeno peligro',
+        type: 'button', className: 'accion borrar',
         onclick: function () {
           if (!confirmarBorrado('esta línea')) return;
           p.lineas = p.lineas.filter(function (l) { return l !== linea; });
@@ -711,7 +724,7 @@
       el('div', { className: 'barra barra-pie' },
         el('button', { type: 'submit', className: 'primario' }, 'Añadir'),
         el('button', { type: 'button', onclick: function () { zonaAnadir.replaceChildren(); } }, 'Cancelar')));
-      zonaAnadir.replaceChildren(tarjeta(formulario));
+      zonaAnadir.replaceChildren(anexo(formulario));
       desc.focus();
     }
     async function abrirCatalogo() {
@@ -720,7 +733,7 @@
       if (!vigente(t)) return;
       var cerrar = el('button', { type: 'button', onclick: function () { zonaAnadir.replaceChildren(); } }, 'Cerrar');
       if (servicios.length === 0) {
-        zonaAnadir.replaceChildren(tarjeta(
+        zonaAnadir.replaceChildren(anexo(
           el('h2', null, 'Añadir del catálogo'),
           el('p', { className: 'vacio' }, 'Tu catálogo de servicios está vacío'),
           el('div', { className: 'barra' },
@@ -733,18 +746,18 @@
           el('span', null, s.nombre),
           el('span', { className: 'num' }, C.formatearEuros(s.precio)),
           el('button', {
-            type: 'button', className: 'pequeno',
+            type: 'button', className: 'accion',
             onclick: function () {
               // Se copian los valores: la línea no queda enlazada al servicio.
               anadirLinea({ id: C.generarId('l'), descripcion: s.nombre, cantidad: 100, precio: s.precio });
             }
           }, 'Añadir'));
       }));
-      zonaAnadir.replaceChildren(tarjeta(el('h2', null, 'Añadir del catálogo'), lista,
+      zonaAnadir.replaceChildren(anexo(el('h2', null, 'Añadir del catálogo'), lista,
         el('div', { className: 'barra barra-pie' }, cerrar)));
     }
     pintarLineas();
-    var zonaLineas = tarjeta(
+    var zonaLineas = bloque(
       el('h2', null, 'Líneas'),
       el('div', { className: 'tabla-envoltorio' }, el('table', { className: 'tabla-lineas' },
         el('thead', null, el('tr', null,
@@ -783,7 +796,7 @@
       avisoParticular.hidden = !particular;
     }
     pintarImpuestos();
-    var zonaImpuestos = tarjeta(
+    var zonaImpuestos = bloque(
       el('h2', null, 'Impuestos'),
       el('div', { className: 'campo' }, el('label', null, 'IVA'), grupoIva),
       el('div', { className: 'campo campo-separado' }, el('label', null, 'Retención IRPF'), controlesRetencion),
@@ -808,7 +821,7 @@
       vTotal.textContent = C.formatearEuros(tot.total);
     }
     recalcular();
-    var zonaResumen = tarjeta(el('h2', null, 'Resumen'), el('div', { className: 'resumen' }, el('table', null, el('tbody', null,
+    var zonaResumen = bloque(el('h2', null, 'Resumen'), el('div', { className: 'resumen' }, el('table', null, el('tbody', null,
       el('tr', null, el('td', null, 'Base imponible'), vBase),
       el('tr', null, eIva, vIva),
       filaRet,
@@ -818,7 +831,7 @@
     var zonaAcciones = el('div', { className: 'barra' },
       el('button', { type: 'button', className: 'primario', onclick: function () { descargarPdf(p); } }, 'Descargar PDF'),
       el('button', {
-        type: 'button', className: 'peligro',
+        type: 'button', className: 'borrar',
         onclick: async function () {
           if (!confirmarBorrado('el presupuesto ' + p.numero)) return;
           try {
@@ -833,8 +846,8 @@
       el('button', { type: 'button', onclick: function () { location.hash = '#presupuestos'; } }, 'Volver al listado'));
 
     pantalla.append(
-      el('h1', null, 'Presupuesto ' + p.numero),
-      zonaCabecera, zonaCliente, zonaLineas, zonaImpuestos, zonaResumen, zonaAcciones);
+      cabeceraPantalla('Presupuesto ' + p.numero),
+      hoja(zonaCabecera, zonaCliente, zonaLineas, zonaImpuestos, zonaResumen), zonaAcciones);
   }
 
   // ---------------------------------------------------------------------------
@@ -846,10 +859,9 @@
     if (!vigente(t)) return;
 
     var zonaFormulario = el('div');
-    var zonaLista = tarjeta();
+    var zonaLista = hoja();
     pantalla.append(
-      el('h1', null, 'Clientes'),
-      el('div', { className: 'barra' },
+      cabeceraPantalla('Clientes',
         el('button', { type: 'button', className: 'primario', onclick: function () { abrirFormulario(null); } }, 'Nuevo cliente')),
       zonaFormulario,
       zonaLista);
@@ -870,8 +882,8 @@
           el('td', null, c.nombre),
           el('td', null, c.tipo === 'empresa' ? 'Empresa/autónomo' : 'Particular'),
           el('td', { className: 'acciones' },
-            el('button', { type: 'button', className: 'pequeno', onclick: function () { abrirFormulario(c); } }, 'Editar'),
-            el('button', { type: 'button', className: 'pequeno peligro', onclick: function () { borrar(c); } }, 'Borrar')));
+            el('button', { type: 'button', className: 'accion', onclick: function () { abrirFormulario(c); } }, 'Editar'),
+            el('button', { type: 'button', className: 'accion borrar', onclick: function () { borrar(c); } }, 'Borrar')));
       }));
       zonaLista.replaceChildren(el('div', { className: 'tabla-envoltorio' }, el('table', null,
         el('thead', null, el('tr', null, el('th', null, 'Nombre'), el('th', null, 'Tipo'), el('th', null, ''))),
@@ -948,7 +960,7 @@
       el('div', { className: 'barra barra-pie' },
         guardarBoton,
         el('button', { type: 'button', onclick: function () { zonaFormulario.replaceChildren(); } }, 'Cancelar')));
-      zonaFormulario.replaceChildren(tarjeta(formulario));
+      zonaFormulario.replaceChildren(hoja(formulario));
       nombre.focus();
     }
   }
@@ -962,10 +974,9 @@
     if (!vigente(t)) return;
 
     var zonaFormulario = el('div');
-    var zonaLista = tarjeta();
+    var zonaLista = hoja();
     pantalla.append(
-      el('h1', null, 'Catálogo'),
-      el('div', { className: 'barra' },
+      cabeceraPantalla('Catálogo',
         el('button', { type: 'button', className: 'primario', onclick: function () { abrirFormulario(null); } }, 'Nuevo servicio')),
       zonaFormulario,
       zonaLista);
@@ -986,8 +997,8 @@
           el('td', null, s.nombre),
           el('td', { className: 'num' }, C.formatearEuros(s.precio)),
           el('td', { className: 'acciones' },
-            el('button', { type: 'button', className: 'pequeno', onclick: function () { abrirFormulario(s); } }, 'Editar'),
-            el('button', { type: 'button', className: 'pequeno peligro', onclick: function () { borrar(s); } }, 'Borrar')));
+            el('button', { type: 'button', className: 'accion', onclick: function () { abrirFormulario(s); } }, 'Editar'),
+            el('button', { type: 'button', className: 'accion borrar', onclick: function () { borrar(s); } }, 'Borrar')));
       }));
       zonaLista.replaceChildren(el('div', { className: 'tabla-envoltorio' }, el('table', null,
         el('thead', null, el('tr', null, el('th', null, 'Nombre'), el('th', { className: 'num' }, 'Precio por defecto'), el('th', null, ''))),
@@ -1039,7 +1050,7 @@
       el('div', { className: 'barra barra-pie' },
         guardarBoton,
         el('button', { type: 'button', onclick: function () { zonaFormulario.replaceChildren(); } }, 'Cancelar')));
-      zonaFormulario.replaceChildren(tarjeta(formulario));
+      zonaFormulario.replaceChildren(hoja(formulario));
       nombre.focus();
     }
   }
@@ -1133,7 +1144,7 @@
       (selectorLogo._error = el('span', { className: 'error-campo', role: 'alert' }))),
     el('div', { className: 'campo campo-separado' },
       el('label', null, 'Retención IRPF habitual'), irpf),
-    el('div', { className: 'barra barra-pie-amplia' }, guardarBoton));
+    el('div', { className: 'barra barra-pie' }, guardarBoton));
 
     // --- Copia de seguridad ---
     var selectorCopia = el('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: restaurar });
@@ -1165,15 +1176,14 @@
     }
 
     pantalla.append(
-      el('h1', null, 'Perfil'),
-      tarjeta(formulario),
-      tarjeta(
+      cabeceraPantalla('Perfil'),
+      hoja(bloque(formulario), bloque(
         el('h2', null, 'Copia de seguridad'),
         el('p', null, 'Tus datos se guardan solo en este ordenador. Descarga una copia de seguridad de vez en cuando y guárdala en un sitio seguro (por ejemplo, un pendrive o tu nube personal).'),
         el('div', { className: 'barra barra-sin-margen' },
           el('button', { type: 'button', onclick: descargarCopia }, 'Descargar copia de seguridad'),
           el('button', { type: 'button', onclick: function () { selectorCopia.click(); } }, 'Restaurar copia de seguridad'),
-          selectorCopia)));
+          selectorCopia))));
   }
 
   // ---------------------------------------------------------------------------
@@ -1181,30 +1191,36 @@
   // ---------------------------------------------------------------------------
 
   /**
-   * Registra Roboto (la misma del PDF) a partir de los archivos que ya trae pdfmake, sin
-   * descargar nada (research.md §2). Si falla, se queda la tipografía de reserva del sistema.
+   * Registra las tipografías a partir de los archivos incrustados que también usa el PDF, sin
+   * descargar nada (research.md de la 002, §2). Si falla, se queda la de reserva del sistema.
    */
-  function cargarRoboto() {
+  function cargarFuentes() {
     try {
-      // pdfmake 0.2 deja los archivos en la variable global `vfs` de vendor/vfs_fonts.js.
+      // vendor/vfs_fonts.js y vendor/fuentes.js dejan los archivos en la variable global `vfs`.
       var vfs = (window.pdfMake && window.pdfMake.vfs) || window.vfs;
       if (!vfs || !window.FontFace || !document.fonts) return;
-      [['Roboto-Regular.ttf', '400'], ['Roboto-Medium.ttf', '500']].forEach(function (f) {
-        if (!vfs[f[0]]) return;
-        var binario = atob(vfs[f[0]]);
+      [
+        ['Newsreader', 'Newsreader16pt-Regular.ttf', '400'],
+        ['Instrument Sans', 'InstrumentSans-Regular.ttf', '400'],
+        ['Instrument Sans', 'InstrumentSans-Medium.ttf', '500'],
+        ['Roboto', 'Roboto-Regular.ttf', '400'],
+        ['Roboto', 'Roboto-Medium.ttf', '500']
+      ].forEach(function (f) {
+        if (!vfs[f[1]]) return;
+        var binario = atob(vfs[f[1]]);
         var bytes = new Uint8Array(binario.length);
         for (var i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
-        var fuente = new FontFace('Roboto', bytes.buffer, { weight: f[1], style: 'normal' });
+        var fuente = new FontFace(f[0], bytes.buffer, { weight: f[2], style: 'normal' });
         document.fonts.add(fuente);
-        fuente.load().catch(function (e) { console.error('No se pudo cargar Roboto', e); });
+        fuente.load().catch(function (e) { console.error('No se pudo cargar ' + f[0], e); });
       });
     } catch (e) {
-      console.error('No se pudo cargar Roboto', e);
+      console.error('No se pudieron cargar las tipografías', e);
     }
   }
 
   document.getElementById('aviso-exportacion-cerrar').addEventListener('click', function () { mostrarResultado(null); });
-  cargarRoboto();
+  cargarFuentes();
   window.addEventListener('hashchange', render);
   render();
 })();
