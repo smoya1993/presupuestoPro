@@ -34,3 +34,5 @@
 - 2026-12-23: aclaraciones resueltas. P1 → C (los cinco estados se añaden como funcionalidad nueva; única excepción a "no cambiar datos ni API"). P2 → B (estilos mobile-first; el ordenador sigue siendo el único dispositivo garantizado). Recogidas en la sección Clarifications de la spec.
 - Revalidación tras las respuestas: todos los puntos se cumplen.
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
+- 2026-12-30: spec reescrita con el rediseño «Membrete» ([pre-especificación](../../pre-especificacion-membrete.md)). Revalidada: todos los puntos se cumplen y no quedan aclaraciones pendientes. Comprobado que los 29 criterios de la pre-especificación tienen su criterio de éxito.
+- Tipografías, colores y medidas figuran en la spec como decisiones de producto, no como detalles de implementación. Las notas técnicas de la pre-especificación se han dejado fuera, para el plan.

@@ -1,225 +1,228 @@
 ---
 
-description: "Lista de tareas de la mejora de la presentación de PresupuestosPro"
+description: "Lista de tareas del rediseño Membrete"
 ---
 
-# Tasks: Mejora de la presentación de PresupuestosPro
+# Tasks: Mejora de la presentación (rediseño Membrete)
 
 **Input**: documentos de diseño en `/specs/002-mejora-presentacion/`
 
 **Prerequisites**: [plan.md](plan.md), [spec.md](spec.md), [research.md](research.md), [data-model.md](data-model.md), [contracts/](contracts/), [quickstart.md](quickstart.md)
 
-**Tests**: el plan amplía la página de comprobaciones existente (`tests/comprobaciones.html`) con el estado y la caducidad; el resto se verifica con [quickstart.md](quickstart.md). No se crean otros tests.
+**Tests**: el plan pide casos nuevos en `tests/comprobaciones.html` para la reserva tipográfica. El resto se verifica con [quickstart.md](quickstart.md). No se crean otros tests.
 
-**Organization**: las tareas se agrupan por historia de usuario de la spec (US1 a US5) para poder implementar y comprobar cada una por separado.
+**Organization**: las tareas se agrupan por historia de usuario de la spec (US1 a US7), por prioridad.
 
 ## Format: `[ID] [P?] [Story] Description`
 
 - **[P]**: se puede hacer en paralelo (archivo distinto y sin depender de tareas pendientes)
-- **[Story]**: historia de usuario a la que pertenece (US1 a US5)
-- Rutas reales del proyecto (plan.md, "Decisiones tomadas"): `app/`, `app/styles.css`, `app/js/*.js`, `servidor/basedatos.js`, `tests/comprobaciones.html`. **No** se crean archivos de código ni se toca `servidor/servidor.js` ni `app/vendor/`
+- **[Story]**: historia de usuario a la que pertenece
+- **No se tocan**: `servidor/`, `app/js/calculos.js`, `app/js/api.js`, `app/js/zip.js`, `app/vendor/pdfmake.min.js` ni `app/vendor/vfs_fonts.js`
+- **No cambian** textos ni comportamiento: en `app/js/app.js` solo se tocan la estructura y las clases, no las funciones de guardar, calcular o validar
+- Las verificaciones con datos de prueba **sustituyen los datos reales**: se hacen después de T001
 
 ---
 
 ## Phase 1: Setup
 
-**Purpose**: dejar una referencia del estado actual para poder comparar después
+**Purpose**: proteger los datos reales y guardar la v1 para poder comparar
 
-- [X] T001 Con la versión actual en marcha, guardar `copia-antes.json` (copia de seguridad) y `pdf-antes.pdf` (PDF del presupuesto de referencia) fuera del repositorio, y tener un presupuesto con fecha de emisión 01/11/2026 o anterior, según [quickstart.md](quickstart.md) §0
-- [X] T002 Abrir `tests/comprobaciones.html` y anotar que todas las comprobaciones actuales están en verde (punto de partida de la regresión)
+- [X] T001 Hacer lo indicado en [quickstart.md](quickstart.md) §0 con la v1: copia de los datos reales, `copia-v1.json`, `pdf-v1.pdf` y capturas de las 6 pantallas. Todo **fuera del repositorio**
+- [X] T002 Abrir `tests/comprobaciones.html` y confirmar que todo está en verde. Con la v1, exportar los presupuestos de `specs/003-exportar-todo-zip/datos-prueba/copia-200.json` y anotar cuánto tarda, para compararlo en T036. **Resultado (30/12/2026): 98 de 98 en verde; 51,6 s**
 
----
-
-## Phase 2: Foundational (requisitos previos que bloquean las historias)
-
-**Purpose**: el dato `estado` de punta a punta, las variables de diseño y la tipografía, que usan todas las historias
-
-**⚠️ CRITICAL**: ninguna historia puede empezar hasta terminar esta fase
-
-- [X] T003 [P] En `app/js/calculos.js`: añadir y exportar `ESTADOS` y `ETIQUETAS_ESTADO` (textos de [data-model.md](data-model.md) "Textos de los estados") y `estadoMostrado(presupuesto, hoy)` según el valor calculado "Estado mostrado" de data-model.md. `limpiarPresupuesto` debe conservar `estado`, y `validarPresupuesto` validarlo, según [data-model.md](data-model.md) `Presupuesto.estado`. Los mensajes existentes (`MENSAJES`) no se tocan
-- [X] T004 [P] En `tests/comprobaciones.html`: añadir el bloque "Estado mostrado" con los 6 casos de referencia de [data-model.md](data-model.md). Añadir también estos casos de `Presupuesto.estado`: `limpiarPresupuesto` sin `estado` → `'borrador'`; `validarPresupuesto` con `'pagado'` → no válido; `validarCopia` con una copia sin `estado` → válida; `validarCopia` con `"estado": "caducado"` → no válida ([contracts/copia-de-seguridad.md](contracts/copia-de-seguridad.md))
-- [X] T005 En `servidor/basedatos.js` (depende de T003): migración al arrancar con `PRAGMA table_info` + `ALTER TABLE ... ADD COLUMN estado` según [data-model.md](data-model.md) "Cambio en la tabla `presupuestos`" (`Presupuesto.estado`). Añadir `estado` a `CAMPOS_PRESUPUESTO`, `insertarPresupuesto`, `actualizarPresupuesto` y `crearPresupuesto` (este último con `'borrador'`). La exportación y `restaurarCopia` lo incluyen automáticamente vía `limpiarPresupuesto`
-- [X] T006 [P] En `app/styles.css`: sustituir el bloque `:root` por todas las variables de [contracts/sistema-visual.md](contracts/sistema-visual.md) (color, estados, tipografía, espacio, bordes, sombra y ancho máximo). Aplicar `--fuente`, `--texto-s`, `--interlineado` y los colores base a `body`, y el foco visible común (`:focus-visible`). Mientras T019 no esté hecha, mantener temporalmente como alias los nombres antiguos que usen las reglas actuales (`--texto`, `--primario`…), para no romper nada
-- [X] T007 En `app/js/app.js` (sección "Arranque"): registrar Roboto 400 y 500 con `FontFace` a partir de `window.pdfMake.vfs['Roboto-Regular.ttf']` y `['Roboto-Medium.ttf']` (base64 → ArrayBuffer) y `document.fonts.add`. Si falla, no se muestra nada y se usa la tipografía de reserva ([research.md](research.md) §2)
-- [X] T008 En `app/js/app.js`: incluir `estado: p.estado` en el cuerpo del `Api.put` de `guardar()` dentro de `pantallaPresupuesto`. Sin esto, cualquier edición devolvería el presupuesto a Borrador ([contracts/api.md](contracts/api.md), `Presupuesto.estado` de [data-model.md](data-model.md)). Añadir también el ayudante `etiquetaEstado(estadoMostrado)`, que devuelve `el('span', { className: 'estado estado-' + valor }, C.ETIQUETAS_ESTADO[valor])`
-
-**Checkpoint**: `tests/comprobaciones.html` en verde (bloque nuevo incluido); al arrancar, los presupuestos existentes tienen `estado: "borrador"` en `GET /api/presupuestos`; editar un presupuesto no cambia su estado
+**Checkpoint**: sin T001 no se puede empezar; SC-007 y SC-008 dependen de esos archivos
 
 ---
 
-## Phase 3: User Story 1 - Entrar por una página de inicio y orientarse (Priority: P1) 🎯 MVP
+## Phase 2: Foundational
 
-**Goal**: la raíz muestra Inicio, con el resumen de actividad y los accesos a las cuatro secciones
+**Purpose**: tipografías, valores de diseño y piezas comunes que usan todas las historias
 
-**Independent Test**: abrir `http://localhost:3210` con datos y sin datos, y comprobar el resumen y los accesos ([quickstart.md](quickstart.md) §2)
+- [X] T003 Descargar los tres `.ttf` de los orígenes de [research.md](research.md) §2 en una carpeta temporal, comprobar su SHA-256 y crear `app/vendor/fuentes.js`, que los añade en base64 a la variable global `vfs`. Si una huella no coincide, parar y avisar. Los `.ttf` y el script que los convierte no se guardan en el proyecto
+- [X] T004 [P] Copiar el `OFL.txt` de cada proyecto, sin modificar, en `app/vendor/OFL-Newsreader.txt` y `app/vendor/OFL-InstrumentSans.txt`
+- [X] T005 Añadir a `app/vendor/LEEME.md` las dos tipografías: origen, licencia, archivos incluidos y huellas de los `.ttf` y de `fuentes.js` (depende de T003 y T004)
+- [X] T006 [P] En `app/index.html`: cargar `vendor/fuentes.js` justo después de `vendor/vfs_fonts.js`
+- [X] T007 En `app/js/app.js`: cambiar `cargarRoboto()` por `cargarFuentes()`, que registra Roboto (400 y 500), Newsreader (400) e Instrument Sans (400 y 500), y actualizar su comentario (depende de T003 y T006)
+- [X] T008 [P] En `app/styles.css`: sustituir el bloque `:root` por las variables de [contracts/sistema-visual.md](contracts/sistema-visual.md) §Variables y reescribir la base común con ellas: página, h1 y h2, hoja y bloques, cabecera de pantalla, botones, acciones de fila, campos, desplegables, opciones, casilla, botón de archivo, tablas, avisos, foco y desactivados. No debe quedar ninguna variable antigua ni ningún valor suelto
+- [X] T009 En `app/js/app.js`: sustituir `tarjeta()` por `hoja()` y `bloque()`, y añadir `cabeceraPantalla(titulo, botones)`, con el título antes que los botones ([contracts/pantallas.md](contracts/pantallas.md) §Estructura). Adaptar las llamadas de las 6 pantallas para que sigan funcionando; cada historia termina después la suya. Cambiar las clases de los botones de fila a `accion` y `accion borrar` (depende de T007)
+- [X] T010 Abrir las 6 pantallas de `app/index.html` (con el servidor en marcha) y comprobar que cargan sin errores en la consola, con las tipografías nuevas, y que los avisos (incluidos el avance y el aviso con **Cerrar** de la 003) se ven con el aspecto nuevo
 
-- [X] T009 [US1] En `render()` de `app/js/app.js`: el hash vacío y cualquier hash desconocido llevan a `#inicio` (con `history.replaceState` o `location.replace`, como ahora con `#presupuestos`). Añadir `inicio: pantallaInicio` a `pantallas` y `marcarMenu('inicio')`. `#presupuesto/<id>` sigue destacando Presupuestos
-- [X] T010 [US1] En `app/js/app.js`, crear `pantallaInicio(t)` según [contracts/pantallas.md](contracts/pantallas.md) §Inicio:
-  - Pintar primero solo el título "Inicio". Pedir con `Promise.all` `/api/perfil`, `/api/presupuestos`, `/api/clientes` y `/api/servicios` y pintar el resto de una vez. Si algo falla, `fallo(e)`, ninguna cifra ni invitación, y las 4 tarjetas de acceso **sin** recuento.
-  - Mostrar **una sola** invitación: la del perfil si falta el nombre o el NIF; si no, la de clientes si no hay ninguno; si no, ninguna (textos de [contracts/pantallas.md](contracts/pantallas.md) §Inicio).
-  - Mostrar los 5 contadores con `etiquetaEstado`, calculados con `C.estadoMostrado(p, C.hoy())` según el "Resumen de la página de inicio" de [data-model.md](data-model.md), y debajo "Total: N presupuestos", en singular cuando N = 1.
-  - Mostrar las 4 tarjetas de acceso como enlaces (`<a href="#presupuestos">`…) con sus textos y recuentos, en singular cuando N = 1 ("1 cliente", "1 servicio"). Los contadores de estado son texto, no enlaces ni botones.
-  - Comprobar `vigente(t)` antes de pintar.
-- [X] T011 [US1] En `app/styles.css`, añadir los estilos de Inicio según [contracts/sistema-visual.md](contracts/sistema-visual.md) (componentes y puntos de corte):
-  - Rejilla de contadores: cifra en `--texto-xxl` y peso destacado; en una fila desde 960 px.
-  - Rejilla de tarjetas de acceso: 1, 2 o 4 columnas según el ancho, con los estados normal, al pasar el ratón, con el foco y al pulsar de [contracts/sistema-visual.md](contracts/sistema-visual.md) §Componentes "Tarjeta de acceso". Contadores sin cursor de mano ni efecto al pasar el ratón.
-  - Bloque de invitación.
-  - Solo con `var(--…)`.
-
-**Checkpoint**: US1 se puede comprobar sola; las secciones siguen funcionando como antes
+**Checkpoint**: base lista. US4 puede avanzar en paralelo con las demás
 
 ---
 
-## Phase 4: User Story 2 - Moverse entre secciones con una navegación común (Priority: P1)
+## Phase 3: User Story 1 - Inicio (Priority: P1) 🎯 MVP
 
-**Goal**: el mismo menú en todas las pantallas, con Inicio, la sección actual destacada y la marca enlazada a Inicio
+**Goal**: Inicio en una sola hoja, con contadores grandes e índice de secciones
 
-**Independent Test**: desde cada pantalla, llegar a todas las demás con 1 clic, también en una ventana de 375 px ([quickstart.md](quickstart.md) §2)
+**Independent Test**: [quickstart.md](quickstart.md) §2, filas de Inicio, con presupuestos en los cinco estados y con una instalación sin datos
 
-- [X] T012 [P] [US2] En `app/index.html`: convertir la marca en `<a class="marca" href="#inicio">PresupuestosPro</a>`. El menú queda Inicio (`#inicio`, `data-seccion="inicio"`), Presupuestos, Clientes, **Catálogo** (`href="#servicios"`, `data-seccion="servicios"`) y **Perfil** (`href="#perfil"`). Las direcciones no cambian ([research.md](research.md) §8)
-- [X] T013 [US2] En `app/js/app.js`: los títulos `h1` pasan de "Servicios" a "Catálogo" y de "Mi perfil" a "Perfil", y el botón "Ir a Servicios" pasa a "Ir a Catálogo". **No** cambiar `MENSAJES` de `app/js/calculos.js` (FR-024; [contracts/pantallas.md](contracts/pantallas.md) §Catálogo y Perfil)
-- [X] T014 [US2] En `app/styles.css`: cabecera y menú mobile-first según [contracts/sistema-visual.md](contracts/sistema-visual.md) §Componentes. La marca va como enlace sin subrayado. En estrecho, la marca en una fila y el menú debajo; si no cabe, pasa a una segunda fila (sin abreviar ni desplazar). Enlaces de alto mínimo `--alto-control` y separación `--espacio-2`. El enlace con `[aria-current="page"]` va en `--color-primario`, con peso destacado y subrayado inferior de 3 px. Se mantiene pegada arriba (`sticky`)
+- [X] T011 [US1] En `pantallaInicio` de `app/js/app.js`: una hoja con la invitación (si procede), "Tus presupuestos" y el índice de accesos como bloques. Se mantienen la carga todo o nada y las cuatro filas sin recuento si falla un dato
+- [X] T012 [US1] En `app/styles.css`: contadores (2, 3 y 5 columnas según el ancho; solo la cifra de Enviado en `--acento`), índice con toda la fila pulsable e invitación (depende de T011)
+- [X] T013 [US1] Verificar en la app las filas de Inicio de [quickstart.md](quickstart.md) §2, también a 375 px y con una cifra de 5 dígitos
 
-**Checkpoint**: US1 y US2 funcionan; los enlaces antiguos `#servicios` y `#perfil` abren Catálogo y Perfil
-
----
-
-## Phase 5: User Story 3 - Llevar el estado de cada presupuesto (Priority: P1)
-
-**Goal**: elegir el estado en el presupuesto y verlo en el listado; Caducado aparece solo cuando toca
-
-**Independent Test**: [quickstart.md](quickstart.md) §3 y §4 (estados, caducidad, persistencia y copia de seguridad)
-
-- [X] T015 [US3] En `pantallaPresupuestos` de `app/js/app.js`: añadir la columna **Estado** entre Cliente y Fecha de emisión, con `etiquetaEstado(C.estadoMostrado(p, C.hoy()))` ([contracts/pantallas.md](contracts/pantallas.md) §Presupuestos; valor "Estado mostrado" de [data-model.md](data-model.md))
-- [X] T016 [US3] En la cabecera de `pantallaPresupuesto` de `app/js/app.js`, añadir `campo('Estado', select)` con las 4 opciones de `C.ESTADOS` y sus etiquetas, según [data-model.md](data-model.md) `Presupuesto.estado`:
-  - Al cambiar, `p.estado = select.value; guardar();` y repintar la zona de caducidad. Si el guardado falla, se usa el tratamiento existente de `guardar()` (aviso de error); el desplegable no se revierte.
-  - La zona de caducidad muestra la etiqueta Caducado y la nota *"La validez venció el dd/mm/aaaa. Cambia la fecha de emisión o marca la respuesta del cliente."* cuando `C.estadoMostrado(p, C.hoy()) === 'caducado'`. Se repinta también al cambiar la fecha de emisión (en `pintarValidez` o en el `onchange` de la fecha).
-- [X] T017 [US3] En `app/styles.css`: clases `.estado` y `.estado-borrador`, `-enviado`, `-aceptado`, `-rechazado` y `-caducado` con las variables `--estado-*` y los rasgos que no dependen del color de [contracts/sistema-visual.md](contracts/sistema-visual.md) §Estados (discontinuo, contorno, relleno, **borde doble** y cursiva; ningún tachado). `.estado` con `print-color-adjust: exact` y `-webkit-print-color-adjust: exact` (FR-026). Estilo de la nota de caducidad
-
-**Checkpoint**: US3 completa; el resumen de Inicio (US1) cuenta ya todos los estados reales
+**Checkpoint**: Inicio completo
 
 ---
 
-## Phase 6: User Story 4 - Un PDF con imagen profesional (Priority: P1)
+## Phase 4: User Story 2 - Navegación común (Priority: P1)
 
-**Goal**: mismo contenido y mismas cifras, con la presentación nueva
+**Goal**: la misma navegación en todas las pantallas, alineada con el contenido y usable con el teclado
 
-**Independent Test**: comparar con `pdf-antes.pdf` y probar 40 líneas, sin logo y en blanco y negro ([quickstart.md](quickstart.md) §5)
+**Independent Test**: recorrer las 6 pantallas con el ratón, con Tab y a 375 px
 
-- [X] T018 [P] [US4] En `app/js/pdf.js`: crear el bloque `DISENO` con los valores de [contracts/sistema-visual.md](contracts/sistema-visual.md), con un comentario que remita a `app/styles.css`, y quitar la constante `GRIS`. Rediseñar `construirDefinicion` según [contracts/pdf.md](contracts/pdf.md):
-  - Márgenes `[48, 48, 48, 56]`.
-  - Cabecera con el título en color primario y espaciado entre letras, y etiquetas en `texto-suave`. Logo con `fit: [150, 60]` (sin deformar ni recortar) alineado arriba con el título. Sin logo, alineada a la izquierda.
-  - Filete de 1,5 pt bajo la cabecera (`canvas` con una línea).
-  - Encabezados "Emisor" y "Cliente" (este último con el texto exacto de la 001).
-  - Tabla con un `layout` propio: fondo en la cabecera (sin pasar los textos a mayúsculas), líneas de 0,5 pt y relleno de 6 pt. Mantener `headerRows: 1`.
-  - Desglose de 220 pt con el total en un recuadro `primario-suave` y borde superior, en 14 pt, con `unbreakable: true`.
-  - `footer(paginaActual, totalPaginas)` con "Presupuesto AAAA-NNN" y "Página X de Y".
+- [X] T014 [US2] En `app/styles.css`: cabecera fija y menú según [contracts/sistema-visual.md](contracts/sistema-visual.md) §Componentes. El subrayado de la sección actual es un borde, no una sombra. La cabecera, los avisos y la pantalla comparten ancho máximo y margen; añadir `scroll-padding-top`
+- [X] T015 [US2] Verificar el resto de [quickstart.md](quickstart.md) §2 y el recorrido con Tab de §7: marca, título y hoja en la misma vertical en las 6 pantallas (SC-016), y ningún elemento tapado por la cabecera al retroceder
 
-  No cambian los textos, el orden, los formatos, `info` ni el nombre del archivo (FR-022). El estado no aparece.
-
-**Checkpoint**: US4 completa sin depender de US1 a US3
+**Checkpoint**: navegación completa
 
 ---
 
-## Phase 7: User Story 5 - Una aplicación con aspecto profesional y coherente (Priority: P2)
+## Phase 5: User Story 3 - Estados (Priority: P1)
 
-**Goal**: todas las pantallas con los mismos componentes, mobile-first y accesibles
+**Goal**: una marca y una palabra para cada estado, iguales en los tres sitios
 
-**Independent Test**: recorrer las 6 pantallas en ancho y a 375 px y repetir la verificación de la 001 ([quickstart.md](quickstart.md) §6 y §7)
+**Independent Test**: presupuestos en los cinco estados, vistos en Inicio, en el listado, en su pantalla e impresos en grises
 
-- [X] T019 [US5] En `app/styles.css`, reescribir mobile-first todas las reglas de componentes según [contracts/sistema-visual.md](contracts/sistema-visual.md):
-  - Pantalla, títulos, tarjeta, barra, botones (principal, secundario, peligro, pequeño), campos y errores, opciones, tablas y `.tabla-envoltorio`, resumen con `.total` destacado (FR-017), lista del catálogo y vista del logo.
-  - Estilos base para pantalla estrecha y `@media (min-width: 640px)` y `(min-width: 960px)`. Eliminar el `@media (max-width: 640px)` antiguo y los alias temporales de T006.
-  - Ningún color, tamaño ni espacio suelto fuera de `:root`; espacios según las "Reglas de espaciado" del contrato.
-  - Botones, campos y desplegables con alto mínimo `--alto-control` (`--alto-control-pequeno` en filas de tabla) (FR-020).
-  - Cabecera de tabla en `xs`, peso destacado, `--color-texto-suave` y fondo `--color-fondo`, sin mayúsculas (igual que el PDF).
-  - Tabla de líneas: descripción con `min-width: 180px` y campos numéricos de 88 px; "Añadir línea" y totales fuera de `.tabla-envoltorio`. Ningún alto fijo (zoom al 200 %).
-  - Los controles desactivados usan `--color-texto-suave` sobre `--color-fondo` en vez de `opacity`, para cumplir el contraste (FR-019).
-- [X] T020 [US5] En `app/styles.css`: avisos `.aviso`, `.aviso-error`, `.aviso-ok` y el aviso de información, con un borde izquierdo de 4 px y el símbolo con `::before` en `--fuente-simbolos` (✕, ✓ y ℹ, con texto alternativo vacío: `content: "✕" / ""`), sin cambiar sus textos (FR-018; [research.md](research.md) §2 y §10)
-- [X] T021 [US5] En `app/js/app.js`: sustituir los `style:` en línea (márgenes `12px` en `.barra` y `.campo`, y `margin: 0`) por clases utilitarias (p. ej. `.barra-pie`, `.campo-separado`), definidas en `app/styles.css` con variables de espacio (FR-016). En `mostrarAviso`, poner `role="alert"` cuando el tipo es error y quitarlo en los demás (FR-018)
+- [X] T016 [US3] En `app/styles.css`: las cinco marcas como máscara con `currentColor`, con `print-color-adjust: exact`, y la palabra en la misma línea base que el resto de la fila ([contracts/sistema-visual.md](contracts/sistema-visual.md) §Estados). Eliminar las cajas y rellenos antiguos
+- [X] T017 [US3] En `pantallaPresupuesto` de `app/js/app.js` y en `app/styles.css`: contenedor del desplegable de Estado con la marca superpuesta (`aria-hidden`, sin recibir clics, en píxeles enteros), que cambia al elegir otro valor. Usa los valores de `Presupuesto.estado` definidos en [data-model.md](data-model.md) (§Presupuesto: campo nuevo), sin cambiarlos. La etiqueta de Caducado y su nota siguen igual (depende de T016)
+- [X] T018 [US3] Verificar en la app [quickstart.md](quickstart.md) §3 y §4, incluida la impresión sin "Gráficos de fondo" (basta con la vista previa; el papel es T038)
 
-**Checkpoint**: todas las historias funcionan; aspecto coherente en todas las pantallas
+**Checkpoint**: estados completos y copias compatibles
 
 ---
 
-## Phase 8: Polish & Cross-Cutting Concerns
+## Phase 6: User Story 4 - PDF (Priority: P1)
 
-- [X] T022 [P] Revisar `app/styles.css` y `app/js/pdf.js`: en `styles.css` no puede quedar ningún color hexadecimal ni tamaño suelto fuera de `:root`; solo los 13 colores de la paleta y las combinaciones de texto y fondo de la tabla de contraste; ningún `tabindex` positivo ni `outline: none` sin sustituto; se cumplen los criterios de sobriedad de FR-016 (sin degradados, una sola sombra, sin animaciones). El bloque `DISENO` de `pdf.js` debe coincidir con [contracts/sistema-visual.md](contracts/sistema-visual.md)
-- [X] T023 [P] Actualizar la sección "Reglas comunes" de `specs/001-presupuestospro-v0/contracts/pantallas.md` con una nota que remita a [contracts/pantallas.md](contracts/pantallas.md) de la 002 (el menú y la página de inicio han cambiado)
-- [X] T024 Abrir `tests/comprobaciones.html`: todo en verde ([quickstart.md](quickstart.md) §1)
-- [X] T025 Ejecutar [quickstart.md](quickstart.md) §2 a §6 y §8 completos (inicio, navegación, estados, copia de seguridad con `copia-antes.json`, PDF frente a `pdf-antes.pdf`, ventana de 375 px y rendimiento)
-  - Hecho el 29/12/2026 de forma automatizada, con Chrome y una copia aislada de la app (los datos reales no se han tocado): §2 a §6 y §8, salvo lo que sigue. **Sin probar, aceptado así el 29/12/2026**: las pruebas con personas de SC-008 y SC-009, y ver en papel el listado y el PDF en blanco y negro (comprobado solo en pantalla: listado en escala de grises y con estilos de impresión)
-  - §8 (SC-012), superado: con 1.000 a 5.000 presupuestos de 10 líneas, Inicio tarda entre 0,6 y 1 s, pero la primera carga con el navegador recién abierto tarda entre 1,2 y 1,5 s. También pasa sin ningún presupuesto (2 s), así que no depende de la cantidad de datos. Decidido el 29/12/2026: esa primera carga no cuenta
-- [X] T026 Repetir entera la verificación guiada de `specs/001-presupuestospro-v0/quickstart.md`, apartados 2 a 8 ([quickstart.md](quickstart.md) §7)
-  - Hecho el 29/12/2026 de forma automatizada, con Chrome (y Edge como segundo navegador) y una copia aislada de la app: todo correcto. Los 5 minutos de SC-001 no se han cronometrado con una persona
+**Goal**: un PDF que parece la carta de un estudio, con el mismo contenido que en la v1
+
+**Independent Test**: comparar el PDF de referencia con `pdf-v1.pdf`
+
+### Comprobaciones
+
+- [X] T019 [P] [US4] En `tests/comprobaciones.html`: cargar `../app/js/pdf.js` y añadir el bloque **"Letras de reserva en el PDF"**, que debe fallar hasta T021. Casos de `Pdf.tramos`:
+  - "Reforma de baño – 1.500,00 €": todo sin Roboto
+  - "Pintar 30 m² de pared": solo "m²" en Roboto
+  - "Ольга Примерова": todo en Roboto
+  - "Estudio Ελλάδα y Ñandú": solo "Ελλάδα" en Roboto
+  - Texto vacío: sin tramos ni errores
+  - En todos, la unión de los tramos es idéntica al texto original, con sus espacios
+
+### Implementación
+
+- [X] T020 [US4] En `app/js/pdf.js`: sustituir `DISENO` por los colores y medidas de Membrete, y declarar las tres familias en `pdfMake.fonts` sin que falle si `pdfMake` no está cargado (la página de comprobaciones no lo carga) (depende de T003 y T006)
+- [X] T021 [US4] En `app/js/pdf.js`: crear `tramos(texto)` con la lista de comunes de [research.md](research.md) §4 y exponerla como `Pdf.tramos`. T019 pasa a verde
+- [X] T022 [US4] En `app/js/pdf.js`: reescribir la presentación de `construirDefinicion` según [contracts/pdf.md](contracts/pdf.md), con cifras de ancho fijo y sin ligaduras. Todo texto del usuario pasa por `tramos`. `generar` y `descargar` no cambian
+- [X] T023 [US4] Verificar en la app [quickstart.md](quickstart.md) §5, salvo la impresión en papel (T038). Comprobar además con un nombre de cliente y una descripción muy largos
+
+**Checkpoint**: PDF completo
+
+---
+
+## Phase 7: User Story 6 - Presupuesto sobre una hoja (Priority: P1)
+
+**Goal**: la edición se parece al documento, con el Total junto a los impuestos
+
+**Independent Test**: abrir un presupuesto, cambiar una línea y el IVA, y mirar la hoja y el total
+
+- [X] T024 [US6] En `pantallaPresupuesto` de `app/js/app.js`: una sola hoja con los bloques datos, Cliente, Líneas y un bloque con Impuestos y Resumen en dos columnas; los botones, debajo y fuera de la hoja. "Nueva línea" y "Añadir del catálogo" se abren dentro de Líneas (depende de T017)
+- [X] T025 [US6] En `app/styles.css`: campos de línea transparentes, fila alineada por línea base, error sin mover el texto, campo Cliente de 480 px como máximo, Impuestos y Resumen lado a lado desde 960 px, y el Total a 44 px (32 px en estrecho) (depende de T024)
+- [X] T026 [US6] Verificar en la app las filas del presupuesto de [quickstart.md](quickstart.md) §6 y el recorrido a 375 px de §7: crear el presupuesto de referencia y descargar su PDF
+
+**Checkpoint**: todas las historias P1 completas
+
+---
+
+## Phase 8: User Story 5 - Listado (Priority: P2)
+
+**Goal**: leer de un vistazo quién, cómo va y cuánto
+
+**Independent Test**: 15 presupuestos a 1280 × 800 px y a 375 px
+
+- [X] T027 [US5] En `pantallaPresupuestos` de `app/js/app.js`: **Nuevo presupuesto** y **Exportar todo (.zip)** en la cabecera de pantalla, y el formulario o el aviso de "Primero da de alta a un cliente" en su propia hoja, encima de la tabla. La exportación debe seguir desactivando su botón mientras trabaja, también al volver al listado
+- [X] T028 [US5] En `app/styles.css`: filas de 44 px; número, fecha y total sin partir; `Borrar` a 32 px de la acción anterior y en rojo solo con el ratón o el foco; recuadro de la tabla que no recorte el contorno del foco (depende de T027)
+- [X] T029 [US5] Verificar en la app las filas del listado de [quickstart.md](quickstart.md) §6 y el Tab hasta `Borrar` a 375 px de §7. Solo si queda tapado, desplazar la tabla al recibir el foco en `app/js/app.js` ([research.md](research.md) §7)
+
+**Checkpoint**: listado completo
+
+---
+
+## Phase 9: User Story 7 - Clientes, Catálogo y Perfil (Priority: P3)
+
+**Goal**: las tres pantallas comparten hoja, tablas y formularios con el resto
+
+**Independent Test**: crear y editar un cliente y un servicio, cambiar el logo y guardar el perfil
+
+- [X] T030 [US7] En `pantallaClientes` y `pantallaServicios` de `app/js/app.js`: botón en la cabecera de pantalla y formulario en su propia hoja, encima de la lista
+- [X] T031 [US7] En `pantallaPerfil` de `app/js/app.js`: una hoja con los bloques de datos y Copia de seguridad (depende de T030)
+- [X] T032 [US7] En `app/styles.css`: ajustes propios de estas pantallas (vista del logo, notas y separación entre campos) (depende de T031)
+- [X] T033 [US7] Verificar en la app las filas de Clientes, Catálogo y controles de [quickstart.md](quickstart.md) §6, y el cambio de logo en Perfil
+
+**Checkpoint**: todas las historias completas
+
+---
+
+## Phase 10: Polish & verificación final
+
+- [X] T034 Repasar `app/styles.css`, `app/js/app.js` y `app/js/pdf.js`: sin clases ni variables huérfanas, sin colores fuera de la lista cerrada, y colores de `DISENO` iguales a los de `:root`
+- [X] T035 Verificar en la app [quickstart.md](quickstart.md) §1, §7 completo (teclado, 200 % y revisión de accesibilidad) y §8 (sin internet), y las dos últimas filas de §6 (aspecto general y textos idénticos a los de la v1)
+- [ ] T036 Verificar la regresión de [quickstart.md](quickstart.md) §10: guías de la 001 y la 003, exportación de 200 presupuestos comparada con T002, y Firefox además de Edge o Chrome. **Hecho el 30/12/2026 en Edge y Chrome; falta Firefox**, que no está instalado en el equipo
+- [X] T037 [P] Actualizar `CLAUDE.md`: tipografías y su archivo, en lugar de «Tipografía única Roboto»
+- [ ] T038 👤 **Requiere a una persona**: imprimir en papel, en blanco y negro, el listado y un PDF ([quickstart.md](quickstart.md) §3 y §5)
+- [ ] T039 👤 **Requiere a varias personas**: pruebas de [quickstart.md](quickstart.md) §9, con 5 personas (SC-008) y 3 personas (SC-009). Anotar el resultado
+- [X] T040 Restaurar los datos reales guardados en T001 ([quickstart.md](quickstart.md) §0) y comprobar que están todos
+- [X] T041 Actualizar `specs/README.md`: estado de la 002, aspecto en «Qué cambia una spec de otra», comprobaciones no hechas y defecto conocido de `Borrar`. Actualizar también el **Status** de `specs/002-mejora-presentacion/spec.md` (depende de T035 a T039). Al completar T036, T038 y T039, retirar lo pendiente
 
 ---
 
 ## Dependencies & Execution Order
 
-### Phase Dependencies
+### Entre fases
 
-- **Setup (fase 1)**: sin dependencias. T001 debe hacerse **antes** de cambiar ningún archivo
-- **Foundational (fase 2)**: depende de Setup y **bloquea** todas las historias. T005 depende de T003; T008 debe terminarse antes que cualquier tarea de `app.js` posterior
-- **Historias (fases 3 a 7)**: dependen de la fase 2. Pueden hacerse en orden de prioridad o en paralelo, salvo por los archivos compartidos (ver más abajo)
-- **Polish (fase 8)**: depende de las historias que se quieran entregar
+- **Setup** → **Foundational** → historias → **Polish**
+- **US1, US2, US3 y US4** solo dependen de Foundational
+- **US6** depende de US3: comparten el desplegable de Estado
+- **US5** depende de US3 para mostrar las marcas de estado
+- **US7** solo depende de Foundational
 
-### User Story Dependencies
+### Dentro de `app/js/app.js` y `app/styles.css`
 
-- **US1 (P1)**: solo de la fase 2. Sin US3 muestra todos los presupuestos en Borrador, que es correcto
-- **US2 (P1)**: solo de la fase 2. Sin US1, la entrada Inicio del menú existe, pero la ruta `#inicio` cae en la pantalla por defecto hasta T009
-- **US3 (P1)**: solo de la fase 2
-- **US4 (P1)**: solo de la fase 2; en la práctica, únicamente de que las variables de [contracts/sistema-visual.md](contracts/sistema-visual.md) estén cerradas
-- **US5 (P2)**: de la fase 2; conviene hacerla después de US1 a US3, porque reescribe los estilos que esas historias añaden
+Casi todas las historias tocan estos dos archivos. Aunque no dependan entre sí, **se hacen de una en una**, en el orden de la lista, para no pisarse.
 
-### Archivos compartidos (limitan el paralelismo)
+### En paralelo
 
-- `app/js/app.js`: T007, T008, T009, T010, T013, T015, T016 y T021, **en secuencia**
-- `app/styles.css`: T006, T011, T014, T017, T019 y T020, **en secuencia**
-- Archivos con una sola tarea, que se pueden hacer en paralelo: `app/js/calculos.js` (T003), `tests/comprobaciones.html` (T004), `servidor/basedatos.js` (T005), `app/index.html` (T012) y `app/js/pdf.js` (T018)
-
-### Parallel Opportunities
-
-- Fase 2: T003, T004 y T006 a la vez; después, T005 en paralelo con T007 y T008
-- Con la fase 2 terminada: T012 (index.html) y T018 (pdf.js) en paralelo con cualquier tarea de `app.js` o `styles.css`
-- Fase 8: T022 y T023 en paralelo
-
----
-
-## Parallel Example: fase 2 y US4
+- T004, T006 y T008 a la vez que T003
+- **Todo US4** (T019 a T023) a la vez que cualquier otra historia: solo toca `app/js/pdf.js` y `tests/comprobaciones.html`
+- T037 en cualquier momento después de Foundational
 
 ```text
-# Fase 2, a la vez (archivos distintos):
-Task: "T003 ESTADOS, ETIQUETAS_ESTADO y estadoMostrado en app/js/calculos.js"
-Task: "T004 casos de estado y caducidad en tests/comprobaciones.html"
-Task: "T006 variables de diseño en :root de app/styles.css"
-
-# Con la fase 2 terminada, a la vez que se trabaja en app.js:
-Task: "T012 menú y marca en app/index.html"
-Task: "T018 rediseño del PDF en app/js/pdf.js"
+Persona o agente A: T011 → T012 → T013 → T014 → … (app.js y styles.css)
+Persona o agente B: T019 → T020 → T021 → T022 → T023 (pdf.js y comprobaciones)
 ```
 
 ---
 
 ## Implementation Strategy
 
-### MVP First (US1)
+### Primera entrega para enseñar (MVP)
 
-1. Fase 1 (T001 a T002) y fase 2 (T003 a T008)
-2. Fase 3: US1 (T009 a T011)
-3. **Parar y validar**: [quickstart.md](quickstart.md) §2 (Inicio y resumen)
+1. Setup y Foundational
+2. US1 (Inicio): primera pantalla completa, para confirmar la dirección visual
+3. **Parar y enseñarla** antes de seguir
 
-### Incremental Delivery
+Es una revisión interna: **no se publica**. La spec exige que la app y el PDF salgan juntos.
 
-1. Base → US1 (Inicio) → US2 (menú común) → US3 (estados) → US4 (PDF) → US5 (aspecto completo)
-2. Tras cada historia, repasar su "Independent Test" y abrir `tests/comprobaciones.html`
-3. Al final, fase 8 con la regresión completa de la 001
+### Después
+
+1. US2, US3 y US4: navegación, estados y PDF
+2. US6: con ella se completan las historias P1
+3. US5 y US7
+4. Polish y publicación, con todos los criterios de éxito cumplidos
 
 ---
 
 ## Notes
 
-- [P] = archivo distinto y sin dependencias pendientes
-- Ningún mensaje, cálculo ni regla de la 001 cambia (FR-024): ante la duda, se deja el texto como está
-- Hacer un commit tras cada tarea o grupo lógico
-- Los puntos de la [checklist de UX](checklists/ux.md) están resueltos en la spec y los contratos (2026-12-23; ver spec §Clarifications "Revisión de la checklist de UX"). En particular: los avisos "… en Mi perfil" no cambian (CHK018) y US3-9 y US3-10 ya no mencionan Caducado (CHK019)
+- Hacer commit al terminar cada historia, si el responsable lo pide
+- Si un valor no está en las listas cerradas de la spec, no se inventa: se consulta
+- T038 y T039 no los puede dar por hechos un agente

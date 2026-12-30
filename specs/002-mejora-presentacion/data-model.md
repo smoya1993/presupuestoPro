@@ -4,6 +4,8 @@
 
 Todo el modelo de la 001 sigue vigente sin cambios. Este documento solo describe lo que se añade.
 
+**Rediseño Membrete (2026-12-30)**: no cambia ningún dato, regla ni validación. Todo lo que sigue ya está implementado en la v1 y se mantiene.
+
 ## Cambio en la tabla `presupuestos`
 
 | Columna | Tipo | Valor por defecto | Valores admitidos |

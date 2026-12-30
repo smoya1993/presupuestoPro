@@ -1,128 +1,107 @@
-# Contrato: sistema visual (FR-016 a FR-020, FR-026)
+# Contrato: sistema visual Membrete (FR-005, FR-012, FR-016 a FR-020, FR-026 a FR-032)
 
-**Fuente única**: el bloque `:root` de `app/styles.css`. Ninguna otra regla CSS escribe colores, tamaños de letra ni espacios sueltos: siempre usa `var(--…)`. `app/js/pdf.js` repite estos valores en su bloque `DISENO`, con un comentario que remite aquí ([research §3](../research.md)). Si se cambia un valor, se cambia en los dos sitios.
+**Fuente única**: el bloque `:root` de `app/styles.css`. Ninguna otra regla escribe colores, tamaños de letra ni espacios sueltos: siempre usa `var(--…)`. `app/js/pdf.js` repite los colores en su bloque `DISENO` ([research §3](../research.md)).
+
+Los valores y los contrastes medidos son los de la [spec, §Reglas de diseño](../spec.md#reglas-de-diseño-listas-cerradas). Aquí se les da nombre y se fija cómo se aplican. Si algo no coincide, manda la spec.
 
 ## Variables
 
-### Color (paleta limitada: lista cerrada de 13 colores)
+### Color
 
-No se puede usar ningún color que no esté en esta tabla. Los avisos de información y los estados **reutilizan** colores de la lista; no añaden ninguno.
-
-| # | Variable | Valor | Uso |
-|---|---|---|---|
-| 1 | `--color-primario` | `#1F4E79` | Botón principal, menú activo, títulos del PDF, aviso de información, estado Enviado |
-| 2 | `--color-primario-oscuro` | `#163A5C` | Botón principal al pasar el ratón |
-| 3 | `--color-primario-suave` | `#E8EEF5` | Fondo del aviso de información, recuadro del total, tarjeta de Inicio al pulsar |
-| 4 | `--color-texto` | `#1F2933` | Texto normal |
-| 5 | `--color-texto-suave` | `#52606D` | Etiquetas, notas, cabeceras de tabla, controles desactivados, estados Borrador y Caducado |
-| 6 | `--color-borde` | `#D3D8DE` | Bordes y separadores decorativos |
-| 7 | `--color-fondo` | `#F5F7FA` | Fondo de la página, cabecera de tabla, controles desactivados |
-| 8 | `--color-superficie` | `#FFFFFF` | Tarjetas, cabecera, campos |
-| 9 | `--color-neutro-suave` | `#E4E7EB` | Fondo del estado Caducado |
-| 10–11 | `--color-error` / `--color-error-fondo` | `#B42318` / `#FDECEA` | Avisos de error, botón Borrar, campo con error, estado Rechazado |
-| 12–13 | `--color-exito` / `--color-exito-fondo` | `#1E6B3A` / `#E7F4EC` | Avisos de éxito, estado Aceptado |
-
-Alias sin valor propio: `--color-info: var(--color-primario)` y `--color-info-fondo: var(--color-primario-suave)`.
-
-### Combinaciones permitidas de texto y fondo (contraste medido, WCAG 2.x)
-
-Solo se pueden usar estas combinaciones para texto. Quien verifica sin herramientas comprueba que no hay otras (FR-019).
-
-| Texto | Fondo | Contraste | Dónde |
-|---|---|---|---|
-| texto | superficie / fondo / primario-suave | 14,8 / 13,8 / 12,6 : 1 | Texto normal, total |
-| texto-suave | superficie / fondo / neutro-suave | 6,5 / 6,0 / 5,2 : 1 | Etiquetas, desactivados, Borrador, Caducado |
-| primario | superficie / fondo / primario-suave | 8,7 / 8,1 / 7,4 : 1 | Menú activo, Enviado, aviso de información |
-| superficie (blanco) | primario / primario-oscuro | 8,7 / 11,7 : 1 | Botón principal |
-| error | error-fondo / superficie | 5,8 / 6,6 : 1 | Aviso de error, Rechazado, botón Borrar |
-| exito | exito-fondo | 5,8 : 1 | Aviso de éxito |
-| superficie (blanco) | exito | 6,5 : 1 | Aceptado |
-
-Todas superan 4,5:1. Los bordes que distinguen un estado usan el color de su texto (≥ 5,2:1, por encima del 3:1 exigido). `--color-borde` (#D3D8DE) solo se usa en separadores decorativos.
-
-### Estados del presupuesto
-
-| Estado | Significado | Texto / fondo / borde | Rasgo que no depende del color |
-|---|---|---|---|
-| Borrador | En preparación, aún no enviado | texto-suave / transparente / `1px dashed` texto-suave | Borde discontinuo |
-| Enviado | Pendiente de respuesta del cliente | primario / superficie / `1px solid` primario | Contorno continuo fino |
-| Aceptado | Cerrado con éxito | superficie / exito / igual que el fondo | Relleno oscuro, texto blanco |
-| Rechazado | Cerrado sin éxito | error / error-fondo / `3px double` error | Borde doble |
-| Caducado | Enviado, validez vencida y sin respuesta | texto-suave / neutro-suave / igual que el fondo | Relleno gris claro y cursiva |
-
-- Ningún estado usa tachado (se confundiría con "borrado").
-- Variables: `--estado-<nombre>-texto`, `--estado-<nombre>-fondo` y `--estado-<nombre>-borde`, todas con `var()` de la paleta.
-- Todas las etiquetas muestran siempre su texto, que es también su nombre accesible. No llevan símbolos ni `aria-label` propio.
-- **Misma etiqueta en todas partes**: listado, contadores de Inicio y pantalla del presupuesto usan el mismo componente (`etiquetaEstado`), con el mismo texto y estilo.
-- **Impresión**: `.estado` lleva `print-color-adjust: exact` (y `-webkit-print-color-adjust: exact`) para que el relleno de Aceptado y Caducado se imprima aunque el navegador no imprima fondos (FR-026).
+| Variable | Valor | | Variable | Valor |
+|---|---|---|---|---|
+| `--acento` | `#5A1E4B` | | `--fondo` | `#F4F1F4` |
+| `--acento-oscuro` | `#431438` | | `--hoja` | `#FFFFFF` |
+| `--acento-suave` | `#EFE3EC` | | `--error` | `#B3261E` |
+| `--tinta` | `#2B1726` | | `--error-fondo` | `#FBEBEA` |
+| `--tinta-suave` | `#6F5F6B` | | `--exito` | `#1F6B45` |
+| `--renglon` | `#8E7C89` | | `--exito-fondo` | `#E7F3EC` |
+| `--filete` | `#D9CFD6` | | | |
 
 ### Tipografía
 
 | Variable | Valor |
 |---|---|
-| `--fuente` | `"Roboto", system-ui, "Segoe UI", Arial, sans-serif` |
-| `--fuente-simbolos` | `"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif` (solo para ✕, ✓ y ℹ, que Roboto no contiene) |
-| `--peso-normal` / `--peso-destacado` | `400` / `500` |
-| `--texto-xs` / `--texto-s` / `--texto-m` / `--texto-l` / `--texto-xl` / `--texto-xxl` | `13px` / `15px` / `17px` / `20px` / `24px` / `28px` |
-| `--interlineado` | `1.5` |
+| `--fuente-lectura` | `Newsreader, Roboto, Georgia, serif` |
+| `--fuente-uso` | `"Instrument Sans", Roboto, system-ui, "Segoe UI", sans-serif` |
+| `--fuente-simbolos` | `"Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", sans-serif` (solo ✕, ✓ y ℹ de los avisos) |
+| `--texto-1` … `--texto-6` | `13px` · `15px` · `18px` · `22px` · `32px` · `44px` |
 
-Uso: cuerpo `s`; etiquetas, notas y cabeceras de tabla `xs`; título de tarjeta (h2) `m`; título de pantalla (h1) `l` en estrecho y `xl` desde 640 px; total a pagar `xl`; cifras del resumen de inicio `xxl`. **Total a pagar**: es el único importe en `xl`; el resto de importes de la pantalla van en `s` (FR-017).
+- Peso 400 en todo. Peso 500 solo en el botón principal y la sección actual del menú.
+- Cifras de ancho fijo en toda la página: `font-variant-numeric: tabular-nums`, también en los campos.
+- `--fuente-lectura`: marca, h1, h2, nombres del índice, cifras de Inicio e importes calculados (`.importe`). Lo demás, `--fuente-uso`.
+- Interlineado: 1,5 en el texto; entre 1,1 y 1,3 en títulos e importes.
 
-### Espacio, bordes, tamaños y sombra
+### Espacio, forma y tamaño
 
 | Variable | Valor |
 |---|---|
-| `--espacio-1` … `--espacio-6` | `4px` · `8px` · `12px` · `16px` · `24px` · `32px` |
-| `--radio` | `6px` |
-| `--radio-etiqueta` | `999px` |
-| `--sombra` | `0 1px 2px rgba(31, 41, 51, 0.06)` (la única sombra; solo en tarjetas) |
-| `--ancho-max` | `1040px` |
-| `--alto-control` | `40px` (botones, enlaces del menú, campos y desplegables) |
-| `--alto-control-pequeno` | `32px` (botones pequeños dentro de filas de tabla) |
+| `--espacio-1` … `--espacio-8` | `4` · `8` · `12` · `16` · `24` · `32` · `48` · `72` px |
+| `--ancho-max` | `1080px`, incluido el margen lateral |
+| `--margen` | `12px`; `24px` desde 640 px |
+| `--margen-hoja` | `20px`; `48px` desde 640 px (32 px arriba y abajo siempre) |
+| `--ancho-cliente` | `480px` |
+| `--alto-control` / `--alto-accion` / `--alto-fila` | `40px` / `32px` / `44px` |
+| `--radio` | `2px` |
+| `--tamano-marca` / `--tamano-opcion` | `12px` / `20px` |
+| `--linea` / `--linea-gruesa` | `1px` / `2px` |
 
-**Reglas de espaciado** (no se usan otros valores):
+Las medidas propias de un componente que no son espacios (ancho mínimo de una columna, caja de la vista del logo) también van en `:root`, con nombre.
 
-| Separación | Valor |
-|---|---|
-| Dentro de un componente (etiqueta y su campo, icono y texto, botones contiguos) | `--espacio-2` |
-| Entre campos de un formulario; entre filas de contadores | `--espacio-4` |
-| Relleno de tarjetas | `--espacio-4` (`--espacio-5` desde 640 px) |
-| Entre tarjetas o bloques de una pantalla | `--espacio-5` |
-| Bajo el título de pantalla (h1) | `--espacio-4` |
-| Margen lateral de la pantalla | `--espacio-3` (`--espacio-5` desde 640 px) |
-| Relleno de celdas de tabla | `--espacio-2` vertical, `--espacio-3` horizontal |
-
-## Puntos de corte (mobile-first)
+## Cortes de ancho (mobile-first)
 
 | Ancho | Cambios |
 |---|---|
-| Base (< 640 px) | Una columna; márgenes `--espacio-3`; formularios en una columna; el resumen de totales a todo el ancho; tablas que se desplazan dentro de `.tabla-envoltorio` |
-| ≥ 640 px | Formularios en rejilla de 2 columnas; tarjetas de inicio en 2 columnas; h1 en `xl` |
-| ≥ 960 px | Tarjetas de inicio en 4 columnas; contadores de estado en una fila; el resumen de totales alineado a la derecha (máx. 380 px) |
+| Base (< 640 px) | Una columna. Título y Total a 32 px. Botones debajo del título. Marca en una fila y menú en la siguiente; el menú puede pasar a dos filas. Contadores en 2 columnas |
+| ≥ 640 px | Título y Total a 44 px. Botones a la derecha del título. Formularios en 2 columnas. Contadores en 3 columnas |
+| ≥ 960 px | Contadores en una fila. Impuestos y Resumen lado a lado, con el mismo alto |
 
-**Menú en ventana estrecha**: la marca ocupa la primera fila y el menú la siguiente. Si las cinco entradas no caben en una fila, pasan a una segunda fila (`flex-wrap`), sin abreviar textos, sin desplazamiento horizontal y sin menú desplegable. La cabecera sigue pegada arriba.
+- La marca, el título y el borde de la hoja comparten vertical en todos los anchos: la cabecera usa el mismo ancho máximo y margen que el contenido.
+- Las tablas se desplazan dentro de `.tabla-envoltorio`. La página nunca se desplaza en horizontal.
+- En la tabla de líneas, Descripción tiene un mínimo de 180 px, y cantidad y precio, de 88 px.
 
-**Tabla de líneas del presupuesto en ventana estrecha**: sigue siendo una tabla dentro de `.tabla-envoltorio`. La columna Descripción tiene un ancho mínimo de 180 px y los campos numéricos (cantidad y precio) de 88 px; el importe de la línea y el botón de quitar van al final. Al pasar con Tab a un campo oculto, el recuadro se desplaza hasta él (comportamiento normal del navegador; no se impide con `overflow: hidden`). El botón "Añadir línea" y el resumen de totales quedan fuera del recuadro, siempre visibles sin desplazar.
+## Estados del presupuesto
 
-**Ampliación del navegador**: todos los tamaños escalan con el zoom; con 200 % en una ventana de 1280 px se aplica el diseño < 640 px y nada se corta ni se solapa. Ningún contenedor tiene alto fijo.
+- Un único componente, `etiquetaEstado(valor)`: `<span class="estado estado-<valor>">Palabra</span>`. Sin caja ni relleno.
+- La marca es un `::before` de 12 px, a 8 px de la palabra de 15 px. El dibujo es una máscara y el color, `currentColor`.
 
-## Componentes (aspecto común en todas las pantallas)
+| Estado | Dibujo | Color |
+|---|---|---|
+| Borrador | Círculo de trazo discontinuo | `--tinta-suave` |
+| Enviado | Círculo con la mitad derecha rellena | `--acento` |
+| Aceptado | Círculo relleno con ✓ en hueco | `--exito` |
+| Rechazado | Aspa | `--error` |
+| Caducado | Raya horizontal; palabra en cursiva | `--tinta-suave` |
+
+- `print-color-adjust: exact` en la marca, para que se imprima sin fondos (FR-026).
+- **La palabra comparte línea base con el resto de la fila.** En el prototipo quedaba 2 px más alta, porque la marca marcaba la línea base: el dibujo no debe intervenir en ella.
+- **Desplegable de Estado**: un contenedor con el `select` y una marca superpuesta con la misma clase `estado-<valor>` (`aria-hidden="true"`, sin recibir clics). La clase cambia con el valor. La marca cae en píxeles enteros.
+
+## Componentes
+
+Aspecto en reposo, con el ratón y desactivado: [spec, §Componentes y sus estados](../spec.md#componentes-y-sus-estados). Reglas de construcción:
 
 | Componente | Regla |
 |---|---|
-| Cabecera | Superficie blanca, borde inferior y pegada arriba. Marca a la izquierda (enlace a Inicio) y menú |
-| Menú | Enlaces de alto mínimo `--alto-control`, relleno `--espacio-2 --espacio-3` y separación `--espacio-2`. El activo lleva `aria-current="page"`, texto `--color-primario`, peso destacado y subrayado inferior de 3 px (rasgos que no dependen del color: peso y subrayado). Al pasar el ratón: fondo `--color-fondo` |
-| Título de pantalla (h1) | Una vez por pantalla, peso destacado, margen inferior `--espacio-4` |
-| Tarjeta | Superficie, borde, `--radio`, `--sombra` y relleno `--espacio-4` (`--espacio-5` desde 640 px) |
-| Tarjeta de acceso (Inicio) | Es un enlace que ocupa la tarjeta entera. **Normal**: como Tarjeta, título en `m` y peso destacado, texto en `texto-suave`. **Al pasar el ratón**: borde `--color-primario`. **Con el foco**: el contorno de foco común. **Al pulsar**: fondo `--color-primario-suave`. Sin subrayado en ningún estado |
-| Contador de estado (Inicio) | Cifra en `xxl` y peso destacado, con la etiqueta de estado debajo. **No es interactivo**: sin cursor de mano ni cambios al pasar el ratón, y no recibe el foco |
-| Botón principal | Relleno `--color-primario`, texto blanco, alto mínimo `--alto-control`. Al pasar el ratón: `--color-primario-oscuro`. Uno por zona como máximo |
-| Botón secundario | Superficie y borde, alto mínimo `--alto-control`. Botón de borrar: texto `--color-error`. Botón pequeño (en filas de tabla): alto `--alto-control-pequeno` |
-| Campo y desplegable | Etiqueta encima en `xs` y `--color-texto-suave`. Alto mínimo `--alto-control`. Borde de 1 px; al recibir el foco, contorno de 2 px `--color-primario`; con error, borde y mensaje `--color-error` |
-| Control desactivado | Texto `--color-texto-suave` sobre `--color-fondo`, borde `--color-borde`, cursor `not-allowed`. **Sin** `opacity` (mantiene el contraste de 6,0:1) |
-| Tabla | Cabecera en `xs`, peso destacado, `--color-texto-suave`, fondo `--color-fondo` y borde inferior de 1 px `--color-borde`; **sin** mayúsculas. Filas separadas por 1 px `--color-borde`. Números alineados a la derecha y sin partir. Es el mismo tratamiento que la tabla del PDF ([pdf.md](pdf.md)) |
-| Resumen de totales | Base, IVA y retención en `s`; el **total** en `xl`, peso destacado, sobre `--color-primario-suave` y con borde superior de 2 px `--color-primario` |
-| Aviso | Borde izquierdo de 4 px del color del tipo, fondo del tipo y símbolo delante con `::before` en `--fuente-simbolos`: ✕ error, ✓ éxito, ℹ información. El símbolo es decorativo: `content: "✕" / ""` para que los lectores de pantalla no lo lean. El aviso de error lleva `role="alert"`; el contenedor de avisos ya es `aria-live="polite"` |
-| Etiqueta de estado | `.estado .estado-<nombre>`, `xs`, peso destacado, `--radio-etiqueta`, relleno `2px --espacio-2` |
-| Foco de teclado | Siempre visible: `outline: 2px solid var(--color-primario)` con separación de 2 px. Nunca `outline: none` sin sustituto |
-| Orden del foco | El del documento: marca, menú y contenido de arriba abajo y de izquierda a derecha. No se usa `tabindex` positivo |
+| Cabecera | Fija arriba, sobre `--fondo`, con una línea `--filete` debajo |
+| Menú | Enlaces de 40 px de alto, en `--tinta-suave`. El actual: `aria-current="page"`, `--tinta`, peso 500 y borde inferior de 2 px `--acento` (borde, no sombra: se imprime bien) |
+| Cabecera de pantalla | `.cabecera-pantalla`: título y barra de botones. h1 en `--acento` |
+| Hoja y bloque | `.hoja` sobre `--hoja`, esquinas rectas, sin borde ni sombra. `.bloque + .bloque`: 32 px, línea `--filete` y 32 px. Entre dos hojas, 24 px |
+| Botón | Principal, uno por zona. Secundario con borde `--renglon`. El de borrar un presupuesto es secundario en `--tinta-suave`; con ratón o foco, `--error` |
+| Acción de fila | `.accion`: es un `button` sin caja, texto subrayado en `--renglon`, 15 px y 32 px de alto. 16 px entre acciones y 32 px antes de Borrar. `.accion.borrar` en `--tinta-suave`; con ratón o foco, `--error` |
+| Campo y desplegable | Fondo `--fondo`, línea inferior `--renglon`, esquinas rectas. Flecha del desplegable propia, en `--tinta-suave` |
+| Campo de línea | Fondo transparente y línea inferior; con el ratón, `--fondo`. Con error, línea de 2 px sin mover el texto |
+| Opción y casilla | Controles nativos con `appearance: none`, de 20 px |
+| Archivo | `::file-selector-button` igual que el botón secundario |
+| Tabla | Cabecera de 13 px en `--tinta-suave`, sin fondo, con línea `--tinta`. Filas de 44 px con línea `--filete`. Primera y última celda sin relleno exterior. Todo alineado por línea base. Número, fecha e importes no se parten |
+| Resumen | Conceptos a 15 px e importes a 18 px. Encima del Total, línea `--tinta`. Total en `--acento`, a 44 px (32 px en estrecho) |
+| Contador | Cifra de 44 px y etiqueta debajo; solo Enviado en `--acento`. No es interactivo |
+| Índice de Inicio | Filas separadas por `--filete`; nombre a 22 px y texto a la derecha en `--tinta-suave`. Con el ratón, el nombre en `--acento` |
+| Aviso | Fondo de su tipo, `--radio` y símbolo decorativo (`content: "✕" / ""`). Información: `--acento-suave` y texto `--tinta`. Sin barra lateral |
+| Foco | `outline: 2px solid var(--acento)` con separación de 2 px, en todo lo interactivo |
+
+**Foco siempre entero** (FR-019, [research §7](../research.md)): `.tabla-envoltorio` lleva 4 px de relleno compensados con margen negativo, y la página, `scroll-padding-top` con el alto de la cabecera.
+
+**Desactivado**: sin `opacity`. Fondo `--fondo` y texto `--tinta-suave` (5,3:1).
+
+**Prohibido**: sombras, degradados decorativos, animaciones, mayúsculas de estilo (`text-transform`), iconos de terceros y colores fuera de la lista.

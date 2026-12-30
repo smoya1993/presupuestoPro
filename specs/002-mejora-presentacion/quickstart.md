@@ -1,84 +1,115 @@
-# Quickstart: verificar la mejora de la presentación
+# Quickstart: verificar el rediseño Membrete
 
-Guía para comprobar la spec 002 **usando la aplicación**, sin leer código (principio IV). Requisitos, arranque y preparación de datos: los mismos de la [quickstart de la 001](../001-presupuestospro-v0/quickstart.md), apartados 1 y 3.
+Guía para comprobar la spec 002 **usando la aplicación**, sin leer código (principio IV). Requisitos, arranque y preparación de datos: los de la [quickstart de la 001](../001-presupuestospro-v0/quickstart.md), apartados 1 y 3.
 
-## 0. Antes de actualizar
+Salvo que se diga otra cosa: ventana de **1280 × 800 px** y ampliación al 100 %. Para fijar el tamaño, usa el modo de diseño adaptable del navegador (F12 y luego Ctrl+Mayús+M).
 
-1. Con la versión anterior en marcha y algunos datos, descarga una **copia de seguridad** (Mi perfil → Copia de seguridad) y guárdala como `copia-antes.json`.
-2. Descarga el PDF del presupuesto de referencia y guárdalo como `pdf-antes.pdf`.
-3. Para el paso 3 necesitas también un presupuesto con fecha de emisión **01/11/2026** o anterior.
+> **Protege tus datos**: varios pasos restauran copias de prueba, y restaurar **sustituye todo**. Descarga antes una copia de tus datos reales y restáurala al terminar.
+
+## 0. Antes de actualizar, con la v1
+
+1. Prepara el presupuesto de referencia (1.500,00 € y 500,00 €, IVA 21 %, IRPF 15 %, cliente empresa: total **2.120,00 €**) y pon algún presupuesto en cada estado.
+2. Descarga una copia de seguridad y guárdala como `copia-v1.json`.
+3. Descarga el PDF de referencia y guárdalo como `pdf-v1.pdf`.
+4. Haz una captura del menú, los textos y los botones de cada pantalla, para comparar.
 
 ## 1. Comprobaciones automáticas (SC-004, SC-006)
 
-Doble clic en `tests/comprobaciones.html`, como en el apartado 2 de la 001. Todo debe salir en verde, también el bloque nuevo **"Estado mostrado"**, con los 6 casos de [data-model.md](data-model.md).
+Doble clic en `tests/comprobaciones.html`: todo en verde, también el bloque nuevo **"Letras de reserva en el PDF"**.
 
-## 2. Inicio y navegación (US1, US2, SC-001, SC-002, SC-003)
-
-| Paso | Resultado esperado |
-|---|---|
-| Abre `http://localhost:3210` | Aparece **Inicio**, no el listado. Las cifras aparecen todas a la vez, sin ceros provisionales |
-| Mira el menú | Inicio · Presupuestos · Clientes · Catálogo · Perfil; Inicio destacado |
-| Pulsa cada tarjeta de acceso | Llegas a su sección con 1 clic; la sección queda destacada en el menú |
-| Desde un presupuesto abierto, pulsa Clientes y luego la marca PresupuestosPro | Llegas a Clientes y luego a Inicio sin usar Atrás; lo que cambiaste en el presupuesto sigue guardado |
-| Compara las cifras de Inicio con el listado, Clientes y Catálogo | Coinciden (presupuestos por estado, total, clientes y servicios) |
-| Abre `http://localhost:3210/#servicios` y `#perfil` | Abren Catálogo y Perfil (los enlaces antiguos funcionan) |
-| Abre `http://localhost:3210/#loquesea` | Aparece Inicio |
-| Pasa el ratón por las tarjetas de acceso y recórrelas con Tab | El borde se oscurece al pasar el ratón y el foco se ve; los contadores de estado no reaccionan ni reciben el foco |
-| Cierra la ventana del servidor y recarga Inicio | Aparece el aviso de conexión; no se muestra ninguna cifra; las cuatro tarjetas siguen ahí, sin recuento |
-
-**Sin datos** (opcional, con una instalación nueva): Inicio muestra todos los contadores a 0 y **solo** la invitación a completar el perfil. Rellena nombre y NIF y vuelve a Inicio: ahora aparece solo la invitación a dar de alta el primer cliente. Crea un cliente: ya no aparece ninguna.
-
-## 3. Estados (US3, SC-004, SC-005)
+## 2. Inicio y navegación (US1, US2 · SC-001 a SC-003, SC-012, SC-016)
 
 | Paso | Resultado esperado |
 |---|---|
-| Mira el listado tras actualizar | Todos los presupuestos que ya existían están en **Borrador** (US3-10) |
-| Crea un presupuesto nuevo | Está en **Borrador** |
-| En el presupuesto, cambia Estado a Enviado → Aceptado → Rechazado → Borrador | Cada cambio se ve en el listado al volver |
-| Marca como **Enviado** el presupuesto de fecha 01/11/2026 | En el listado y en Inicio aparece como **Caducado**; en la pantalla del presupuesto se ve la misma etiqueta y la nota de validez vencida |
-| Con un presupuesto abierto, cierra la ventana del servidor y cambia el estado | Aparece el aviso de error de siempre; el desplegable conserva lo elegido. Arranca el servidor y reabre el presupuesto: se ve el último estado guardado |
-| Cambia su fecha de emisión a hoy | Vuelve a aparecer como **Enviado** |
-| Pon de nuevo la fecha 01/11/2026 y márcalo como **Aceptado** | Aparece como **Aceptado** (no caduca) |
-| Cierra la aplicación, vuelve a abrirla y mira el listado | Cada presupuesto conserva su estado |
-| Mira las etiquetas con el filtro de escala de grises del sistema e imprime el listado en blanco y negro | Los 5 estados se distinguen por su texto y su forma (discontinuo, contorno, relleno, borde doble, cursiva); en papel, Aceptado y Caducado conservan su relleno |
-| En cualquier estado, edita una línea, descarga el PDF y borra un presupuesto de prueba | Todo funciona igual que antes; los totales no cambian |
+| Abre `http://localhost:3210` | Aparece Inicio. Las cifras llegan todas a la vez |
+| Mira la hoja | Una sola hoja: contadores con cifra grande y estado debajo; solo la cifra de **Enviado** en berenjena. Debajo, un índice con las cuatro secciones |
+| Pulsa cada fila del índice, por el nombre y por el hueco del centro | Llegas a la sección con un clic. Los contadores no se pueden pulsar |
+| Compara las cifras con cada sección | Coinciden |
+| En las 6 pantallas, mira la marca, el título y el borde izquierdo de la hoja | Empiezan en la misma vertical |
+| Mira el menú en cada sección | La actual tiene más peso y un subrayado; se distingue también en grises |
+| Desde un presupuesto con cambios, pulsa Clientes y luego la marca | Llegas a Clientes y a Inicio; los cambios siguen guardados |
+| Abre `#servicios`, `#perfil` y `#loquesea` | Catálogo, Perfil e Inicio |
+| Cierra la ventana del servidor y recarga Inicio | Aviso de conexión, ninguna cifra y las cuatro filas sin recuento |
+| Con unos miles de presupuestos, recarga Inicio | Aparece en menos de 1 segundo. No cuenta la primera carga tras abrir el navegador |
 
-## 4. Copia de seguridad (FR-014, SC-007)
+**Instalación sin datos**: contadores a 0 y una sola invitación, arriba de la hoja: primero la del perfil y, con el perfil completo, la del primer cliente.
 
-1. Restaura `copia-antes.json`: se restaura sin errores, con todos los datos, y todos los presupuestos quedan en Borrador.
-2. Pon estados distintos a varios presupuestos, descarga una copia nueva y restáurala: los estados se conservan.
-3. Edita la copia nueva con un editor de texto, cambia un `"estado"` a `"pagado"` e intenta restaurarla: aparece *"Este archivo no es una copia de seguridad válida de PresupuestosPro"* y no cambia nada.
-
-## 5. PDF (US4, SC-006, SC-008, SC-010)
+## 3. Estados (US3 · SC-004, SC-005, SC-021)
 
 | Paso | Resultado esperado |
 |---|---|
-| Descarga el PDF del presupuesto de referencia y compáralo con `pdf-antes.pdf` | Mismos datos, cifras (total **2.120,00 €**) y nombre de archivo; diseño nuevo según [contracts/pdf.md](contracts/pdf.md) |
-| Comprueba los otros 4 totales de referencia (2.280,00 €, 2.420,00 €, 1.900,00 € y 1.700,00 €) | Exactos al céntimo en pantalla y en el PDF, sea cual sea el estado |
+| Crea un presupuesto | Está en Borrador |
+| Cambia su estado por los cuatro valores | La marca del desplegable cambia con cada uno, y el listado lo refleja al volver |
+| Marca como Enviado uno emitido el 01/11/2026 | Aparece como **Caducado** en el listado, en Inicio y en su pantalla, con la nota de validez vencida |
+| Pon su fecha a hoy; luego, 01/11/2026 y Aceptado | Vuelve a Enviado; después queda en Aceptado, sin caducar |
+| Compara los 5 estados en Inicio y en el listado | Misma marca y misma palabra: círculo discontinuo, medio relleno, relleno con ✓, aspa, y raya con cursiva |
+| Imprime el listado en grises, **sin** la opción "Gráficos de fondo" | Las cinco marcas se ven y se distinguen |
+| Con el servidor cerrado, cambia un estado; arráncalo y reabre el presupuesto | Aviso de error y el desplegable conserva lo elegido; al reabrir, el último estado guardado |
+| Cierra y abre la aplicación | Cada presupuesto conserva su estado |
+
+## 4. Copia de seguridad (SC-007)
+
+1. Restaura `copia-v1.json`: todos los datos y estados vuelven igual.
+2. Restaura una copia anterior a los estados (o quita los `"estado"` de una copia con un editor de texto): se restaura completa, en Borrador.
+3. Cambia un `"estado"` por `"pagado"` e intenta restaurarla: *"Este archivo no es una copia de seguridad válida de PresupuestosPro"* y no cambia nada.
+
+## 5. PDF (US4 · SC-006, SC-008, SC-010, SC-013 a SC-015)
+
+| Paso | Resultado esperado |
+|---|---|
+| Compara el PDF de referencia con `pdf-v1.pdf` | Mismos datos, cifras y nombre de archivo. Solo cambia la escritura del título: "Presupuesto" |
+| Míralo entero | El Total es el importe más grande y va en berenjena. Ningún fondo de color. El título y el número no se tocan |
+| Comprueba los otros 4 totales (2.280,00 €, 2.420,00 €, 1.900,00 € y 1.700,00 €) | Exactos en pantalla y en el PDF |
+| Quita el logo y descárgalo | Fechas a la izquierda y título más arriba, sin hueco |
+| Prueba un logo de 1000 × 100 px y otro de 100 × 1000 px | Sin deformar ni recortar; no invaden nada |
+| Presupuesto con logo, retención y 10 líneas cortas | 1 página |
+| Presupuesto de 40 líneas | Varias páginas numeradas, cabecera repetida, Total junto a su desglose, nada cortado |
+| Cliente "Ольга Примерова" y línea "Pintar 30 m² de pared" | Completos en pantalla y en el PDF |
+| Una línea de 1.234.589,87 € | El importe y el Total caben en una sola línea |
+| Busca "Oficina" en un PDF que la contenga (Ctrl+F) | La encuentra |
 | Busca el estado en el PDF | No aparece |
-| Crea un presupuesto con 40 líneas y descarga el PDF | Varias páginas, cabecera de tabla repetida, pie "Página X de Y", nada cortado |
-| Imprímelo en blanco y negro (o en escala de grises) | Se lee completo; el total sigue siendo lo más destacado |
-| Quita el logo del perfil y descarga el PDF | Diseño equilibrado, sin hueco |
-| Sube un logo muy ancho (p. ej. 1000 × 100 px) y luego uno muy alto (100 × 1000 px), y descarga el PDF con cada uno | El logo no se deforma ni se recorta y no invade el título |
-| Mira el título "PRESUPUESTO" del PDF y el título de la pantalla del presupuesto | La forma de las letras es la misma (Roboto) |
-| Enseña `pdf-antes.pdf` y el nuevo a 5 personas con el procedimiento de SC-008 (sin decir cuál es cuál, "A" y "B" alternados, pregunta *"¿Cuál de los dos te parece más profesional?"*) | Al menos 4 eligen el nuevo |
+| Imprímelo en blanco y negro | Se lee entero; el Total sigue destacando |
 
-## 6. Aspecto y ventana estrecha (US5, SC-009, SC-011)
+## 6. Listado, presupuesto y resto de pantallas (US5 a US7 · SC-016 a SC-020)
 
 | Paso | Resultado esperado |
 |---|---|
-| Recorre las 6 pantallas | Mismos títulos, botones, tablas y formularios en todas; avisos con su símbolo (✕, ✓, ℹ) |
-| Abre un presupuesto | El total a pagar es lo más destacado |
-| Navega solo con el teclado (Tab y Mayús+Tab) | El foco se ve siempre y sigue el orden visual: marca, menú y contenido |
-| Con un cliente particular, mira la retención desactivada | Se lee bien (texto gris oscuro sobre gris claro, sin transparencia) |
-| Pon el modo de diseño adaptable del navegador a **375 px** de ancho (zoom 100 %) y crea el presupuesto de referencia hasta descargar el PDF | Sin contenido cortado y sin desplazar la página entera en horizontal; el menú ocupa dos filas como mucho y sin abreviar; en la tabla de líneas puedes escribir la descripción con comodidad y Tab lleva a cada campo; botones y campos se pulsan sin dificultad |
-| Con la ventana a 1280 px, amplía al 200 % (Ctrl +) y recorre las 6 pantallas | Nada cortado ni solapado; sin desplazamiento horizontal de la página |
-| Haz la prueba de SC-009 con 3 personas que no conozcan la aplicación (6 pantallas; sección, estado de una fila y total, con cronómetro) | Cada persona acierta todas las preguntas en menos de 5 segundos, salvo como mucho una |
+| Con 15 presupuestos y clientes de hasta 30 letras, abre el listado | Al menos **12 filas** enteras sin desplazar |
+| Con un importe de 1.234.589,87 € en el listado | Número, fecha y total en una sola línea en todas las filas |
+| Con el ratón fuera de las filas, busca el rojo | Solo en Rechazado. `Borrar` se pone rojo al pasar el ratón o llegar con Tab |
+| Mira una fila | Número, cliente, estado, fecha, total y acciones a la misma altura de texto |
+| Abre un presupuesto | Una sola hoja. Impuestos y Resumen lado a lado, sobre el mismo fondo hasta abajo |
+| Cambia el IVA | El Total cambia al lado; es el importe más grande de la pantalla |
+| Borra la descripción de una línea | Línea roja y mensaje; el texto de la fila no salta |
+| Elige un cliente particular | La retención queda desactivada y se lee bien |
+| Mira desplegables, opciones, casilla y el botón del logo | Con el diseño de la app, no el del navegador |
+| En Clientes y Catálogo, crea y edita; guarda un cliente sin nombre | El formulario se abre en su hoja, encima de la lista; el error sale bajo su campo |
+| Recorre las 6 pantallas | Títulos e importes calculados con remates; botones y campos sin ellos. Nada azul, sin sombras ni cajas con borde |
+| Compara los textos con las capturas del §0 | Idénticos |
 
-## 7. Regresión completa (SC-006)
+## 7. Teclado, ventana estrecha y ampliación (SC-011, SC-022 a SC-024)
 
-Repite **entera** la verificación guiada de la [quickstart de la 001](../001-presupuestospro-v0/quickstart.md), apartados 2 a 8. Todo debe superarse igual que antes. **Únicos textos que cambian** respecto a aquella guía: en el menú y en los títulos, "Servicios" → "Catálogo" y "Mi perfil" → "Perfil"; el botón "Ir a Servicios" → "Ir a Catálogo"; y al abrir la raíz aparece Inicio en vez del listado. Todo lo demás (botones, columnas, etiquetas y mensajes, incluidos "Falta tu nombre en Mi perfil" y "Falta tu NIF en Mi perfil") debe decir exactamente lo mismo.
+| Paso | Resultado esperado |
+|---|---|
+| Recorre las 6 pantallas con Tab y Mayús+Tab | Se llega a todo en el orden en que se ve. El contorno se ve entero, también en las tablas y bajo la cabecera fija |
+| A **375 px**, crea el presupuesto de referencia y descarga su PDF | Sin nada cortado ni desplazar la página en horizontal |
+| A 375 px, en el listado, llega con Tab a `Borrar` | Se ve entero |
+| A 1280 px, amplía al **200 %** y recorre las 6 pantallas | Nada cortado ni solapado |
+| Pasa la revisión de accesibilidad del navegador (F12 → Lighthouse → Accesibilidad) en las 6 pantallas | 0 avisos de contraste |
 
-## 8. Rendimiento (SC-012)
+## 8. Sin internet (SC-025)
 
-Con una copia de seguridad de unos miles de presupuestos restaurada, abre Inicio y recárgalo: a partir de la segunda carga aparece en menos de 1 segundo. La primera tras abrir el navegador no cuenta (SC-012).
+Desconecta el wifi, recarga la app y descarga un PDF: mismas letras en los dos.
+
+## 9. Personas (SC-008, SC-009)
+
+Con los procedimientos exactos de la [spec](spec.md#measurable-outcomes):
+
+- **5 personas** comparan `pdf-v1.pdf` y el nuevo: al menos 4 eligen el nuevo.
+- **3 personas** que no conozcan la app responden sobre sección, estado y total: cada una falla como mucho una.
+
+## 10. Regresión (SC-006)
+
+1. [Quickstart de la 001](../001-presupuestospro-v0/quickstart.md), apartados 2 a 8. Diferencias esperadas, ya presentes en la v1: Inicio en la raíz, "Catálogo", "Perfil" e "Ir a Catálogo". Nueva: el título "Presupuesto" del PDF.
+2. [Quickstart de la 003](../003-exportar-todo-zip/quickstart.md) completa. Los PDF del .zip salen con el aspecto nuevo, y exportar 200 presupuestos no tarda claramente más que con la v1.
+3. Comprueba en Edge o Chrome y, además, en Firefox (y Safari, si hay un Mac): tipografías, marcas de estado, desplegables y casillas.

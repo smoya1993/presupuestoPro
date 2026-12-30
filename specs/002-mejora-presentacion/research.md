@@ -1,72 +1,83 @@
-# Research: Mejora de la presentación de PresupuestosPro
+# Research: rediseño Membrete
 
-**Fase 0 del plan** · Fecha: 2026-12-23 · Spec: [spec.md](spec.md) · Base: [research de la 001](../001-presupuestospro-v0/research.md)
+**Fase 0 del plan** · Fecha: 2026-12-30 · Spec: [spec.md](spec.md) · Base: [research de la 001](../001-presupuestospro-v0/research.md)
 
-No quedaban incógnitas técnicas abiertas: el stack es el de la 001. Este documento recoge las decisiones nuevas.
+Las pruebas se hicieron el 29 y el 30/12/2026 en Microsoft Edge y con pdfmake 0.2.23, sobre una copia temporal de la app con datos ficticios. El código del prototipo no forma parte del proyecto.
+
+Las decisiones de la v1 que siguen vigentes se conservan en los §6 y §8. El documento original está en git: `git show 5d84523:specs/002-mejora-presentacion/research.md`.
 
 ## 1. Dónde se hacen los cambios
 
-- **Decisión**: `app/` (pantallas y estilos), `app/js/pdf.js` (PDF), `app/js/calculos.js` y `servidor/basedatos.js` (solo para el estado). `servidor/servidor.js` y `app/vendor/` no cambian.
-- **Razón**: las rutas indicadas al pedir el plan (`public/`, `public/css/estilos.css`, `src/services/plantillas/presupuesto.html`) no existen. El responsable eligió usar las rutas reales y permitir el cambio mínimo en el servidor para el estado (2026-12-23).
-- **Alternativas descartadas**: *mover `app/` a `public/` y crear una plantilla HTML para el PDF*. Rompería la estructura de la 001 y exigiría otro generador de PDF, es decir, una dependencia nueva.
+- **Decisión**: `styles.css`, `app.js`, `pdf.js`, `index.html` y `app/vendor/`. El servidor y `calculos.js` no se tocan.
+- **Razón**: el rediseño es solo presentación (FR-024).
+- **Alternativa descartada**: *cambiar solo el CSS*. El prototipo se hizo así, pero necesitaba elementos flotantes y selectores frágiles para juntar título y botones, o Impuestos y Resumen, y el fondo de estos dos quedaba con distinto alto. Es más simple crear los contenedores en `app.js`.
 
-## 2. Tipografía: Roboto en la aplicación y en el PDF
+## 2. Cómo se cargan las tipografías
 
-- **Decisión**: la aplicación usa Roboto (Regular y Medium), registrada al arrancar con la API `FontFace` del navegador a partir de `pdfMake.vfs`, que `index.html` ya carga. Mientras se carga, o si falla, se usa la tipografía del sistema (`system-ui, "Segoe UI", Arial, sans-serif`).
-- **Razón**: la spec pide la misma tipografía en la aplicación y en el PDF, y nada puede descargarse de internet. Roboto ya está en el proyecto, con licencia Apache 2.0, y cubre tildes, ñ y €. Así no se añaden archivos ni hay que cambiar los tipos de archivo que sirve el servidor.
-- **Pesos**: Regular (400) para el texto y Medium (500) para títulos, totales y negritas. Es lo mismo que usa pdfmake para "bold".
-- **Cobertura de caracteres (comprobada el 2026-12-23 leyendo la tabla `cmap` de `Roboto-Regular.ttf` y `Roboto-Medium.ttf` de `app/vendor/vfs_fonts.js`)**: incluye tildes, ñ, €, `−` (U+2212), º, · y …; **no** incluye ✕ (U+2715), ✓ (U+2713) ni ℹ (U+2139). Los símbolos de los avisos usan `--fuente-simbolos` (tipografía de símbolos del sistema) y solo aparecen en la aplicación, nunca en el PDF.
-- **Si Roboto no se carga**: la aplicación usa la tipografía de reserva y sigue funcionando. No se considera un comportamiento aceptado sino un fallo a corregir (spec FR-021); el PDF no se ve afectado.
-- **Alternativas descartadas**: *extraer los `.ttf` a `app/fuentes/`*. Duplica archivos y obliga a tocar `servidor.js` para servir `.ttf`. *Usar la tipografía del sistema también en el PDF*: pdfmake necesita el archivo de la fuente.
+- **Decisión**: un archivo `app/vendor/fuentes.js` añade las tres fuentes, en base64, a la variable global `vfs` que ya usa pdfmake. `cargarRoboto()` pasa a llamarse `cargarFuentes()` y registra Roboto, Newsreader e Instrument Sans con `FontFace`. `pdf.js` las declara en `pdfMake.fonts`.
+- **Razón**: es el mecanismo actual de Roboto. Un solo archivo sirve a la app y al PDF, sin cambios en el servidor.
+- **Comprobado**: las cinco variantes (tres nuevas y dos de Roboto) se cargan en Edge sin declarar `.ttf` en el servidor. El archivo ocupa 393 KB.
+- **Procedencia** (archivos estáticos completos, sin modificar):
 
-## 3. Sistema visual: una sola fuente de valores
+  | Archivo | Origen | SHA-256 |
+  |---|---|---|
+  | `Newsreader16pt-Regular.ttf` | `github.com/productiontype/Newsreader`, `fonts/static/ttf` | `0636887c9f72f77ce188f0b31029be58e65adae5a47e6d2887ad5020c2c75036` |
+  | `InstrumentSans-Regular.ttf` | `github.com/Instrument/instrument-sans`, `fonts/ttf` | `69fd3f7c467c70c1f73b232812407f688f3d87dd7a801ea7281aa97d29cf53d5` |
+  | `InstrumentSans-Medium.ttf` | el mismo | `56ba599d12b7cf2fff4eebf46d29253231b6f49bc5b6ce7733dfbf3d7940bfae` |
 
-- **Decisión**: todas las decisiones visuales se guardan como variables CSS en el `:root` de `app/styles.css`: colores, tipografía y escala de tamaños, espacios, radios y bordes. Ninguna regla usa valores de color sueltos. `pdf.js` tiene un bloque `DISENO` con **los mismos valores** y un comentario que remite a `styles.css` ([contracts/sistema-visual.md](contracts/sistema-visual.md)).
-- **Paleta limitada**: lista cerrada de 13 colores: un azul sobrio como color principal (3 tonos), 6 neutros (texto, texto suave, borde, fondo, superficie y neutro suave) y 2 tonos para error y 2 para éxito. El aviso de información y los 5 estados **reutilizan** esos colores. Contraste AA medido con la fórmula de WCAG 2.x (2026-12-23) para cada combinación permitida: todas ≥ 4,5:1 ([contracts/sistema-visual.md](contracts/sistema-visual.md)). El borde gris `#9AA5B1` que se pensó para Borrador se descartó por quedarse en 2,5:1.
-- **Escala**: 6 tamaños de letra (13, 15, 17, 20, 24 y 28 px) y 6 espacios en múltiplos de 4 (4, 8, 12, 16, 24 y 32 px).
-- **Alternativas descartadas**: *generar `pdf.js` a partir del CSS*. Necesitaría un paso de compilación. *Leer las variables con `getComputedStyle` al generar el PDF*: funcionaría, pero ata el PDF al estado de la pantalla y complica las pruebas. Repetir 15 valores con una nota es más simple.
+- **Licencia**: SIL OFL 1.1. Permite incluirlas y repartirlas, pero obliga a acompañarlas de su texto. Se copia el `OFL.txt` de cada proyecto.
+- **Alternativas descartadas**: *archivos `.ttf` en `app/`*. Obliga a tocar el servidor, y el PDF seguiría necesitando una copia o una descarga aparte. *Versión recortada de Google Fonts*: ocupa menos, pero cubre menos letras.
 
-## 4. Mobile-first
+## 3. Una sola fuente de valores
 
-- **Decisión**: los estilos base son los de una ventana estrecha (una columna, menú que pasa a varias filas si no cabe, tablas que se desplazan dentro de su recuadro) y se amplían con `@media (min-width: 640px)` y `@media (min-width: 960px)`. La única prueba en estrecho es una ventana del ordenador de 375 px (zoom al 100 %), más la ampliación al 200 % en una ventana de 1280 px. El servidor sigue escuchando solo en `127.0.0.1`.
-- **Razón**: es la aclaración P2 → B de la spec.
-- **Alternativas descartadas**: *menú hamburguesa*. Exige JavaScript y oculta la navegación, y la spec pide que esté siempre visible. *Convertir las tablas en tarjetas en móvil*: duplica la maquetación. Basta el desplazamiento dentro del recuadro, que FR-020 admite.
+- **Decisión**: todos los valores viven en `:root` de `styles.css`, y `DISENO` en `pdf.js` repite los que necesita ([sistema-visual.md](contracts/sistema-visual.md)). Las variables se renombran con las palabras de la spec (`--acento`, `--tinta`, `--renglon`…).
+- **Razón**: se mantiene lo decidido en la v1. Los nombres viejos (`primario`, `tarjeta`) ya no describen lo que hay.
+- **Marcas sin color propio**: los dibujos se usan como máscara y toman el color del texto (`currentColor`), así que ningún color se escribe fuera de `:root`.
 
-## 5. Estado del presupuesto
+## 4. Letras que faltan en las tipografías nuevas
 
-- **Decisión**: el estado guardado es uno de `borrador`, `enviado`, `aceptado` o `rechazado`; por defecto, `borrador`. El estado mostrado se obtiene con `Calculos.estadoMostrado(presupuesto, hoy)`: si es `enviado` y `hoy > fechaValidez(fechaEmision)`, devuelve `caducado`; si no, devuelve el estado guardado.
-- **Razón**: Caducado depende del día, así que guardarlo obligaría a actualizarlo cada día. Al ponerlo en `calculos.js`, la pantalla, el resumen y las pruebas usan la misma regla. Las fechas son textos `AAAA-MM-DD`, que se comparan bien como texto ([research 001 §7](../001-presupuestospro-v0/research.md)).
-- **Edición del estado**: un desplegable en la pantalla del presupuesto, que se guarda al cambiar, como el IVA. El listado solo muestra la etiqueta, para no añadir más acciones a cada fila.
-- **Alternativas descartadas**: *tabla de transiciones permitidas*. La spec pide transiciones libres. *Marcar como Enviado al descargar el PDF*: la spec lo excluye.
+- **Medido** leyendo la tabla de caracteres de cada archivo: Roboto tiene 927; Newsreader, 564; Instrument Sans, 343. Ambas cubren el español, el catalán, el gallego, el euskera, `€`, `–`, `−`, `º` y `ª`. No tienen cirílico ni griego. Instrument Sans tampoco tiene `²`, `³`, `±`, `µ`, `½` ni las letras propias del vietnamita.
+- **En pantalla**: basta con poner Roboto detrás en la lista de fuentes; el navegador sustituye letra a letra.
+- **En el PDF, decisión**: una función `tramos(texto)` separa el texto en palabras. Las que contengan algún carácter fuera de la lista de comunes van en Roboto; el resto, en la fuente que toque. Se aplica a **todo texto que escriba el usuario**: nombres, NIF, direcciones, email, teléfono y descripciones.
+- **Lista de comunes**: caracteres presentes en las dos fuentes. Una sola lista para ambas; en caso de duda, Roboto:
+  `0020-007E 00A0-00A3 00A5 00A7-00AB 00AE-00B0 00B4 00B6-00B8 00BA-00BB 00BF-0107 010A-0113 0116-011B 011E-0123 0126-0127 012A-012B 012E-0131 0136-0137 0139-013E 0141-0148 014A-014D 0150-015B 015E-0161 0164-0165 016A-017E 0218-021B 2013-2014 2018-201A 201C-201E 2022 2026 2030 2039-203A 20AC 2122 2212`
+- **Comprobado** en Edge con «Pintar 30 m² de pared», «Ольга Примерова» y «Estudio Ελλάδα y Ñandú», en ambas fuentes: el texto sale completo, alineado y con los saltos de línea correctos.
+- **Límite**: un carácter que tampoco tenga Roboto (un emoji, por ejemplo) sigue sin verse en el PDF, igual que en la v1.
+- **Alternativas descartadas**: *letra a letra*. Mezcla dos letras dentro de una palabra. *Texto entero en Roboto*: ver «Complexity Tracking» del plan.
+
+## 5. Marcas de estado y controles propios
+
+- **Etiqueta de estado**: `::before` de 12 px con el dibujo como máscara, y `print-color-adjust: exact`. **Comprobado**: al imprimir desde Edge **sin** la opción de fondos, las cinco marcas aparecen.
+- **Desplegable de Estado**: un elemento no admite `::before` si es un `select`. Se envuelve en un contenedor con una marca superpuesta, decorativa (`aria-hidden`) y que no recibe clics; al cambiar el valor se cambia su clase. **Comprobado** en Edge. La marca debe caer en píxeles enteros: en la prueba, el círculo discontinuo se veía emborronado.
+- **Lista abierta del desplegable**: la dibuja el navegador (fuera de alcance).
+- **Botón de archivo**: `::file-selector-button` con el estilo del botón secundario. El texto «Ningún archivo seleccionado» sigue siendo del navegador.
+- **Opciones y casilla**: `appearance: none` y dibujo propio. Siguen siendo controles nativos, con su teclado y sus lectores de pantalla.
+- **Alternativa descartada**: *desplegables hechos a mano*. Mucho código y accesibilidad peor.
 
 ## 6. Copia de seguridad: sigue en `version: 1`
 
-- **Decisión**: la exportación añade `estado` a cada presupuesto. Al importar, un presupuesto sin `estado` se toma como `borrador`, y uno con un valor desconocido invalida la copia, igual que cualquier otro campo erróneo.
-- **Razón**: subir a `version: 2` obligaría a mantener dos lectores. Con el campo opcional, las copias antiguas siguen valiendo (FR-014, SC-007). Una copia nueva restaurada en la v0 también funciona, porque la v0 ignora los campos que no conoce, aunque los estados se perderían.
-- **Alternativas descartadas**: *`version: 2`*. No aporta nada que el campo opcional no dé ya.
+- **Decisión (v1, vigente)**: el estado es un campo opcional; si falta, es Borrador, y un valor desconocido invalida la copia. No se sube la versión porque obligaría a mantener dos lectores.
+- El rediseño no cambia nada de esto.
 
-## 7. Página de inicio y resumen
+## 7. Foco, tablas y ventana estrecha
 
-- **Decisión**: nueva pantalla `#inicio`, que es la que aparece en la raíz sin `#` y con cualquier dirección desconocida. Pide en paralelo `/api/presupuestos`, `/api/clientes` y `/api/servicios` y cuenta en pantalla: cinco contadores de estado, el total de presupuestos, los clientes y los servicios. Tiene cuatro tarjetas de acceso, una por sección.
-- **Razón**: las rutas ya existen. Contar unos miles de presupuestos en el navegador lleva milisegundos (SC-012).
-- **Bienvenida sin datos**: una sola invitación. Si al perfil le falta el nombre o el NIF (los dos que exige el PDF), se invita a completar el perfil. Con el perfil completo pero sin clientes, a crear el primer cliente.
-- **Carga y fallos**: se pinta todo de una vez cuando llegan los cuatro datos (`Promise.all`). Si falla cualquiera, no se muestra ninguna cifra, para que no se contradigan; las tarjetas de acceso se pintan sin recuento.
-- **Alternativas descartadas**: *ruta `/api/resumen`*. Es una ruta más para algo que ya se puede calcular. *Archivo HTML aparte para la página de inicio*: rompería la página única de la 001 y su aviso de conexión común.
+- **Foco recortado**: las tablas van en un recuadro con desplazamiento, que corta el contorno de los elementos pegados al borde (`Borrar` y el primer campo de cada línea). El recuadro lleva 4 px de relleno, compensados con margen negativo.
+- **Cabecera fija**: al retroceder con Mayús+Tab, la cabecera puede tapar el elemento. Se evita con `scroll-padding-top` en la página.
+- **`Borrar` a 375 px**: el defecto anotado en la v1 no se reprodujo en Edge, ni en la app actual ni en el prototipo (100 % visible). No se añade código por si acaso: se comprueba y, solo si aparece, se desplaza la tabla al recibir el foco. **Resultado (T029)**: apareció en `Editar`, en Clientes y Catálogo a 375 px, con el contorno cortado 6 px. La tabla se desplaza al recibir el foco.
+- **200 %**: a 640 px, ninguna de las 6 pantallas del prototipo desborda en horizontal.
+- **Impresión**: el subrayado del menú se hace con borde y no con sombra interior, que al imprimir salía como un recuadro. En papel, el listado se imprime sin acciones y sin el margen de la hoja, para que la columna Total no se corte.
 
 ## 8. Navegación y nombres
 
-- **Decisión**: el menú tiene Inicio, Presupuestos, Clientes, Catálogo y Perfil, con la sección actual resaltada (`aria-current="page"` y un subrayado, que funciona sin color). La marca PresupuestosPro enlaza a `#inicio`. Las direcciones `#servicios` y `#perfil` se mantienen, así que los enlaces antiguos siguen funcionando (FR-007). Cambian los títulos de pantalla ("Catálogo" y "Perfil") y el botón "Ir a Servicios", que pasa a "Ir a Catálogo".
-- **Mensajes que no cambian**: "Falta tu nombre en Mi perfil" y "Falta tu NIF en Mi perfil" están en `calculos.js` y en la verificación de la 001. Se mantienen tal cual (FR-024): se siguen entendiendo y cambiarlos rompería la verificación.
-- **Alternativas descartadas**: *renombrar las direcciones a `#catalogo`*. Rompería los enlaces guardados.
+- **Decisión (v1, vigente)**: menú con Inicio, Presupuestos, Clientes, Catálogo y Perfil; direcciones `#servicios` y `#perfil` sin cambios; los avisos «Falta tu … en Mi perfil» se mantienen (FR-008, FR-024). Solo cambia el aspecto.
 
 ## 9. PDF
 
-- **Decisión**: mismos datos, orden y textos que el [contrato de la 001](../001-presupuestospro-v0/contracts/pdf.md). Cambia la presentación: color principal en el título y en un filete bajo la cabecera, datos de emisor y cliente con encabezados pequeños en mayúsculas, cabecera de tabla con fondo gris claro (se repite en cada página), filas separadas por líneas finas, total en un recuadro con borde y en Medium más grande, y pie "Página X de Y". Detalle en [contracts/pdf.md](contracts/pdf.md).
-- **Blanco y negro**: la jerarquía se apoya en tamaño, peso, bordes y fondos grises, nunca solo en el color.
-- **Alternativas descartadas**: *mostrar el estado en el PDF*. La spec lo excluye.
+- **Decisión**: misma función `construirDefinicion` y mismos datos, con la presentación de [contracts/pdf.md](contracts/pdf.md). `generar` y `descargar` no cambian.
+- **Comprobado** con pdfmake: referencia, 7 líneas, 40 líneas (3 páginas), sin logo, cirílico e importe de 1.234.589,87 €. Con logo y retención caben 11 líneas cortas en una página (12 en la v1; la spec exige 10).
+- **Cifras de ancho fijo**: Newsreader las trae de serie; en Instrument Sans hay que activar `tnum`. Comprobado en el PDF.
+- **Ligaduras desactivadas** (`liga: false`): con ellas, algunos lectores copian «Ofcina» en vez de «Oficina». Ya ocurría en la v1 con Roboto. Desactivarlas es un ajuste de una línea y ayuda a que el texto se conserve al copiarlo o buscarlo.
 
-## 10. Avisos y etiquetas de estado sin depender del color
+## 10. Qué queda por comprobar
 
-- **Decisión**: cada aviso lleva delante un símbolo de texto Unicode (✕ error, ✓ éxito, ℹ información), decorativo para los lectores de pantalla, y un borde izquierdo grueso. Cada etiqueta de estado tiene su texto y un estilo distinto: Borrador con borde discontinuo, Enviado con contorno, Aceptado con relleno, Rechazado con borde doble sobre relleno claro y Caducado con relleno gris y cursiva. Las etiquetas se imprimen con su relleno (`print-color-adjust: exact`).
-- **Razón**: FR-012, FR-018, FR-026 y la impresión en blanco y negro. Sin iconos de terceros.
-- **Alternativa descartada**: *Rechazado con texto tachado*. Se podía leer como "borrado" (revisión de la checklist de UX, 2026-12-23).
+El prototipo no cubre: impresión en papel, revisión de accesibilidad del navegador (SC-024), Firefox y Safari, ni la exportación .zip con las fuentes nuevas. Todo está en el [quickstart](quickstart.md).
