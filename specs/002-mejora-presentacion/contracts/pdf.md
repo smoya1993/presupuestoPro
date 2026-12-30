@@ -10,7 +10,7 @@ Sigue vigente [contracts/pdf.md de la 001](../../001-presupuestospro-v0/contract
 | `InstrumentSans` | Regular y Medium | Texto base y todo lo demás |
 | `Roboto` | Regular y Medium | Reserva, por palabras |
 
-- `tramos(texto)`: devuelve el texto partido en trozos, con `font: 'Roboto'` en las palabras que tengan algún carácter fuera de la lista de comunes ([research §4](../research.md)). Se expone como `Pdf.tramos` para probarla.
+- `tramos(texto)`: devuelve el texto partido en trozos, con `font: 'Roboto'` en las palabras que tengan algún carácter fuera de la lista de comunes ([research §4](../research.md)). Las palabras de más de 25 caracteres llevan además `wordBreak: 'break-all'`: si no caben en su columna, pdfmake la ensancha y el texto se sale de la hoja. Se expone como `Pdf.tramos` para probarla.
 - Pasa por `tramos` **todo texto escrito por el usuario**: nombre, NIF, dirección, email y teléfono de las dos partes, y las descripciones.
 - Ajustes comunes: cifras de ancho fijo y ligaduras desactivadas ([research §9](../research.md)).
 

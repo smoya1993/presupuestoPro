@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23 · **Reescrita**: 2026-12-30
 
-**Status**: Draft. La versión anterior de esta spec está publicada en la v1; el rediseño «Membrete» que se describe aquí está pendiente de planificar e implementar.
+**Status**: Implementada en su rama, sin publicar. Faltan la impresión en papel, las pruebas con personas (SC-008 y SC-009) y la comprobación en Firefox. La v1 publicada lleva la versión anterior de esta spec.
 
 **Input**:
 

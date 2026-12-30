@@ -28,6 +28,7 @@
 
   <script src="../app/js/calculos.js"></script>
   <script src="../app/js/zip.js"></script>
+  <script src="../app/js/pdf.js"></script>
   <script id="comprobaciones">
     var C = window.Calculos;
     var lista = [];
@@ -270,6 +271,28 @@
         comprobar('Zip.crear', 'Error: ' + e.message, 'Un .zip que se puede leer');
       }
     }
+
+    // --- Letras de reserva en el PDF (spec 002, FR-028): palabras que van en Roboto ---
+    [
+      ['Reforma de baño – 1.500,00 €', []],
+      ['Pintar 30 m² de pared', ['m²']],
+      ['Ольга Примерова', ['Ольга Примерова']],
+      ['Estudio Ελλάδα y Ñandú', ['Ελλάδα']],
+      ['  Dos  espacios\ny un salto ', []],
+      ['', []]
+    ].forEach(function (caso) {
+      var nombre = 'Letras de reserva en el PDF: ' + JSON.stringify(caso[0]);
+      comprobar(nombre + ', palabras en Roboto', intentar(function () {
+        return Pdf.tramos(caso[0]).filter(function (t) { return t.font === 'Roboto'; }).map(function (t) { return t.text.trim(); });
+      }), caso[1]);
+      comprobar(nombre + ', texto completo', intentar(function () {
+        return Pdf.tramos(caso[0]).map(function (t) { return t.text; }).join('');
+      }), caso[0]);
+    });
+    comprobar('Palabra muy larga en el PDF: se puede partir y el resto no', intentar(function () {
+      return Pdf.tramos('Escribir a una.direccion.muy.larga@dominio-de-ejemplo.example.com hoy')
+        .map(function (t) { return [t.text, t.wordBreak || '']; });
+    }), [['Escribir a ', ''], ['una.direccion.muy.larga@dominio-de-ejemplo.example.com ', 'break-all'], ['hoy', '']]);
 
     // --- Pintar resultados (cuando termina la lectura del .zip) ---
     comprobarZip().then(function () {

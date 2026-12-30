@@ -590,16 +590,25 @@
         // Si el guardado falla, se avisa como en cualquier guardado y el valor elegido se mantiene.
         p.estado = selectEstado.value;
         guardar();
+        pintarMarca();
         pintarCaducidad();
       }
     }, C.ESTADOS.map(function (e) { return opcion(e, C.ETIQUETAS_ESTADO[e]); }));
     selectEstado.value = p.estado;
+    // Un desplegable no admite dibujos dentro: la marca del estado elegido va superpuesta.
+    var marcaEstado = el('span', { 'aria-hidden': 'true' });
+    function pintarMarca() { marcaEstado.className = 'estado estado-' + p.estado; }
+    pintarMarca();
     pintarCaducidad();
+    var campoEstado = campo('Estado', selectEstado);
+    var cajaEstado = el('div', { className: 'con-marca' });
+    selectEstado.replaceWith(cajaEstado);
+    cajaEstado.append(marcaEstado, selectEstado);
     var zonaCabecera = bloque(el('div', { className: 'cabecera-presupuesto' },
       el('div', { className: 'campo' }, el('label', null, 'Número'), el('div', { className: 'dato-fijo' }, p.numero)),
       campo('Fecha de emisión', inputFecha),
       el('div', { className: 'campo' }, el('label', null, 'Válido hasta'), validez),
-      campo('Estado', selectEstado)
+      campoEstado
     ), zonaCaducidad);
 
     // --- Cliente ---
@@ -632,7 +641,8 @@
       guardar();
     }
     pintarCliente();
-    var zonaCliente = bloque(el('h2', null, 'Cliente'), campo('Cliente del presupuesto', selectCliente), datosCliente);
+    var zonaCliente = bloque(el('h2', null, 'Cliente'),
+      el('div', { className: 'campo-cliente' }, campo('Cliente del presupuesto', selectCliente)), datosCliente);
 
     // --- Líneas ---
     var cuerpoLineas = el('tbody');
@@ -847,7 +857,9 @@
 
     pantalla.append(
       cabeceraPantalla('Presupuesto ' + p.numero),
-      hoja(zonaCabecera, zonaCliente, zonaLineas, zonaImpuestos, zonaResumen), zonaAcciones);
+      hoja(zonaCabecera, zonaCliente, zonaLineas,
+        el('div', { className: 'bloque lado-a-lado' }, zonaImpuestos, zonaResumen)),
+      zonaAcciones);
   }
 
   // ---------------------------------------------------------------------------
@@ -1221,6 +1233,12 @@
 
   document.getElementById('aviso-exportacion-cerrar').addEventListener('click', function () { mostrarResultado(null); });
   cargarFuentes();
+  // El navegador no desplaza una tabla si el botón enfocado ya se ve casi entero: su contorno se cortaba
+  pantalla.addEventListener('focusin', function (e) {
+    if (e.target.closest('.tabla-envoltorio') && e.target.matches(':focus-visible')) {
+      e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
+  });
   window.addEventListener('hashchange', render);
   render();
 })();

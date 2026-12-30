@@ -63,9 +63,9 @@ Las decisiones de la v1 que siguen vigentes se conservan en los §6 y §8. El do
 
 - **Foco recortado**: las tablas van en un recuadro con desplazamiento, que corta el contorno de los elementos pegados al borde (`Borrar` y el primer campo de cada línea). El recuadro lleva 4 px de relleno, compensados con margen negativo.
 - **Cabecera fija**: al retroceder con Mayús+Tab, la cabecera puede tapar el elemento. Se evita con `scroll-padding-top` en la página.
-- **`Borrar` a 375 px**: el defecto anotado en la v1 no se reprodujo en Edge, ni en la app actual ni en el prototipo (100 % visible). No se añade código por si acaso: se comprueba y, solo si aparece, se desplaza la tabla al recibir el foco.
+- **`Borrar` a 375 px**: el defecto anotado en la v1 no se reprodujo en Edge, ni en la app actual ni en el prototipo (100 % visible). No se añade código por si acaso: se comprueba y, solo si aparece, se desplaza la tabla al recibir el foco. **Resultado (T029)**: apareció en `Editar`, en Clientes y Catálogo a 375 px, con el contorno cortado 6 px. La tabla se desplaza al recibir el foco.
 - **200 %**: a 640 px, ninguna de las 6 pantallas del prototipo desborda en horizontal.
-- **Impresión**: el subrayado del menú se hace con borde y no con sombra interior, que al imprimir salía como un recuadro.
+- **Impresión**: el subrayado del menú se hace con borde y no con sombra interior, que al imprimir salía como un recuadro. En papel, el listado se imprime sin acciones y sin el margen de la hoja, para que la columna Total no se corte.
 
 ## 8. Navegación y nombres
 
